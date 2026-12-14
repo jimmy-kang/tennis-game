@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint 還不支援 TypeScript 7（Go 重寫的原生版本），先維持 6.0。
+      # 支援之後拿掉這段並升級，追蹤：typescript-eslint issue #10940
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       # 小版本和修正版合成一個 PR，避免 PR 太多
       minor-and-patch:
