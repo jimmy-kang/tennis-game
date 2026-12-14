@@ -57,6 +57,7 @@
 | Node | 24（LTS），寫在 `.nvmrc` | 前端、後端、CI、部署用同一個版本 |
 | pnpm | 寫在 `package.json` 的 `packageManager`，用 Corepack 啟用 | 所有人和 CI 都用同一個版本，lockfile 不會不一致 |
 | React | 19 | 目前的主要版本 |
+| TypeScript | 6.0（`~6.0.0`） | typescript-eslint 還不支援 TypeScript 7（只支援到 6.0）；它支援 7 之後再升級 |
 | Phaser | 3（3.x 最新版） | 最成熟、文件和範例最多；Phaser 4 見 [overview.md](overview.md#待決定事項) |
 
 ### 不採用的方案

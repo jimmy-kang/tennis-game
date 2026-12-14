@@ -1,0 +1,16 @@
+# 套件和建置結果
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# 環境變數：不能 commit，範本 .env.example 例外
+.env*
+!.env.example
+
+# 系統和編輯器
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json

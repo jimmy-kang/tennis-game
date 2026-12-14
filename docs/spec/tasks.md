@@ -12,7 +12,7 @@
 
 | Phase | 內容 | 任務數 | 完成 |
 |---|---|---|---|
-| 0 | 專案基礎 | 6 | 0 |
+| 0 | 專案基礎 | 6 | 1 |
 | 1 | 遊戲核心邏輯 | 8 | 0 |
 | 2 | 可以玩的單機版 | 9 | 0 |
 | 3 | RWD 和行動裝置 | 10 | 0 |
@@ -28,8 +28,8 @@
 ## Phase 0：專案基礎
 
 ### 0.1 建立 monorepo
-- 狀態：待辦 ｜ 難度：S ｜ 依賴：–
-- 內容：pnpm workspaces、根目錄 TypeScript 設定（strict）、ESLint、Prettier、`.gitignore`（含 `.env`、`node_modules`、`dist`）、`.editorconfig`、Node 版本（`.nvmrc` 寫 24）、`package.json` 的 `packageManager` 固定 pnpm 版本（用 Corepack 啟用）
+- 狀態：完成 ｜ 難度：S ｜ 依賴：–
+- 內容：pnpm workspaces、根目錄 TypeScript 設定（strict）、ESLint、Prettier、`.gitignore`（含 `.env`、`node_modules`、`dist`）、`.editorconfig`、Node 版本（`.nvmrc` 寫 24）、`package.json` 的 `packageManager` 固定 pnpm 版本（用 Corepack 啟用）；Markdown 不交給 Prettier 排版（spec 的表格手動排版）
 - 驗收：
   - `pnpm install` 成功
   - `.nvmrc` 和 `packageManager` 都已設定

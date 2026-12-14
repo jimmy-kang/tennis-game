@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+dist
+coverage
+# Markdown（spec）手動排版，不交給 Prettier
+**/*.md
