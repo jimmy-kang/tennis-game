@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // 不載入 DOM 和 Node 的型別：前端和後端都會使用
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src"]
+}
