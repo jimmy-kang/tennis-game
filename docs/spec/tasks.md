@@ -60,7 +60,7 @@
 - 驗收：apps/web 可以 import `@tennis/shared`
 
 ### 0.5 CI
-- 狀態：待辦 ｜ 難度：S ｜ 依賴：0.3
+- 狀態：進行中 ｜ 難度：S ｜ 依賴：0.3
 - 內容：GitHub Actions，在 push 和 PR 時執行 install、lint、typecheck、test、build；加上 Dependabot（`.github/dependabot.yml`），每週檢查 npm 套件和 GitHub Actions 的更新
 - 驗收：
   - push 後 GitHub 的 Actions 頁面顯示綠勾
