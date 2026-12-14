@@ -1,0 +1,25 @@
+.root {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* React 介面疊在遊戲畫面上；不擋住下面的遊戲操作 */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-m);
+  padding-top: max(var(--space-m), env(safe-area-inset-top));
+  pointer-events: none;
+}
+
+.title {
+  display: inline-block;
+  margin: 0;
+  padding: var(--space-s) var(--space-m);
+  background: var(--color-overlay-bg);
+  border-radius: var(--space-s);
+  font-size: var(--font-size-title);
+}

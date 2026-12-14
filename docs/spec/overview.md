@@ -51,6 +51,7 @@
 | 畫面切換 | React Router hash 模式，不只用 Zustand 切換 | 2026-12-14 |
 | 前端細節 | CSS Modules、TanStack Query（Phase 5 起）、Phaser 內建音效、文字集中在 `i18n/`、React Testing Library + Playwright、Sentry、PWA、Tweakpane | 2026-12-14 |
 | 版本 | Node 24 LTS、React 19、pnpm 用 `packageManager` 固定 | 2026-12-14 |
+| Phaser 版本 | Phaser 4（Phaser 3 已停止更新） | 2026-12-14 |
 
 原因見 [architecture.md](architecture.md#技術選擇)。
 
@@ -68,5 +69,4 @@
 | 資料庫託管 | Supabase / Neon / Fly.io Managed Postgres | **Supabase 東京**（有免費方案；只當 PostgreSQL 使用，不用 Supabase Auth 和它的 API，見 [backend.md](backend.md#部署)） |
 | 單機排行榜 | 非正式排行 / 重播驗證 / 不做 | **非正式排行**，重播驗證之後再評估（見 [backend.md](backend.md#排行榜)） |
 | 即時對戰框架 | Colyseus / Socket.IO | **Colyseus**（房間、同步、配對、斷線重連都內建；Colyseus 的 Schema 只能放在 game-server，core 不能依賴它） |
-| Phaser 版本 | Phaser 3 / Phaser 4 | **Phaser 3**；開始 0.2 前確認 Phaser 4 的狀態，Phase 4 換美術前再評估一次 |
 | 數據分析 | 不做 / 自架 / 第三方服務 | **不做**；上架前再評估（會影響隱私權政策和 App Store 隱私標籤） |

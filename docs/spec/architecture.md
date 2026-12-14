@@ -26,7 +26,7 @@
 |---|---|---|
 | 語言 | TypeScript | 前後端共用程式碼 |
 | 專案管理 | pnpm workspaces（monorepo） | 一個 commit 同時改前後端和共用套件 |
-| 遊戲引擎 | Phaser 3 | 成熟的 2D 網頁引擎，包成 App 不用改 |
+| 遊戲引擎 | Phaser 4 | 成熟的 2D 網頁引擎，包成 App 不用改 |
 | 建置 | Vite | 快、設定少；打包成靜態檔案，方便包成 App 和部署到 GitHub Pages |
 | 介面 | React，疊在遊戲畫面上 | 選單、登入、戰績、排行榜、好友房的頁面和狀態多，用元件比較好維護；RWD、表單、文字也比較好處理 |
 | 介面狀態 | Zustand | 輕量，React 和 Phaser 都能讀寫同一份狀態 |
@@ -58,7 +58,7 @@
 | pnpm | 寫在 `package.json` 的 `packageManager`，用 Corepack 啟用 | 所有人和 CI 都用同一個版本，lockfile 不會不一致 |
 | React | 19 | 目前的主要版本 |
 | TypeScript | 6.0（`~6.0.0`） | typescript-eslint 還不支援 TypeScript 7（只支援到 6.0）；它支援 7 之後再升級 |
-| Phaser | 3（3.x 最新版） | 最成熟、文件和範例最多；Phaser 4 見 [overview.md](overview.md#待決定事項) |
+| Phaser | 4（4.x 最新版） | Phaser 3 從 2025-05 的 3.90.0 之後停止更新；Phaser 4 在 2026-04 正式發布並持續維護。網路上的範例多半是 Phaser 3，寫法要對照 Phaser 4 文件 |
 
 ### 不採用的方案
 
@@ -117,8 +117,15 @@ tennis-game/
 6. **平台功能都經過 `platform/`：** 儲存、震動、登入、分享都不直接呼叫瀏覽器 API，App 版只要換掉這一層
 7. **畫面只負責顯示：** Phaser 從 `core` 讀取狀態來畫，不自己算規則
 8. **伺服器是權威：** 比分、輸贏只由伺服器寫入資料庫，伺服器只接收「動作」，不接收「結果」
-9. **React 只處理介面，不參與每一幀：** 球和球員的位置由 Phaser 畫；React 只在比分、比賽階段、選單狀態改變時更新。React 和 Phaser 只透過 `store/` 的狀態和事件溝通，不互相直接呼叫。React 元件裡不寫遊戲規則，`packages/core` 也不能依賴 React。用 ESLint 的 `no-restricted-imports` 自動檢查：`src/ui/**` 不能 import `phaser` 和 `src/game/**`；`src/game/**` 不能 import `react`、`react-router` 和 `src/ui/**`
+9. **React 只處理介面，不參與每一幀：** 球和球員的位置由 Phaser 畫；React 只在比分、比賽階段、選單狀態改變時更新。React 和 Phaser 只透過 `store/` 的狀態和事件溝通，不互相直接呼叫。React 元件裡不寫遊戲規則，`packages/core` 也不能依賴 React。用 ESLint 的 `no-restricted-imports` 自動檢查：`src/ui/**` 不能 import `phaser` 和 `src/game/**`（唯一例外是 `src/game/mount.ts`：`GameCanvas` 用 `import()` 載入它來建立和銷毀遊戲）；`src/game/**` 不能 import `react`、`react-router` 和 `src/ui/**`
 10. **路由管「在哪一頁」，store 管「頁面裡的資料」：** Phaser 只讀 store，不讀路由。進入比賽頁時，React 透過 store 對 Phaser 下「開始比賽」的指令
+
+## 程式風格
+
+- **函式一律用 arrow function：** `export const mountGame = () => {}`，不用 `function mountGame() {}`，也不用 `const f = function () {}`
+- **例外：** class 的方法和 constructor 維持一般寫法（例如 Phaser 場景的 `create()`）。改成 arrow function 屬性的話，子類別不能覆寫，也不能呼叫 `super`。generator 沒有 arrow 寫法，寫成 `const gen = function* () {}`
+- ESLint 的 `func-style` 和 `no-restricted-syntax` 自動檢查
+- 格式交給 Prettier，lint 交給 ESLint，不另外手動規定
 
 ## 畫面切換
 

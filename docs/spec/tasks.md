@@ -12,7 +12,7 @@
 
 | Phase | 內容 | 任務數 | 完成 |
 |---|---|---|---|
-| 0 | 專案基礎 | 6 | 1 |
+| 0 | 專案基礎 | 6 | 2 |
 | 1 | 遊戲核心邏輯 | 8 | 0 |
 | 2 | 可以玩的單機版 | 9 | 0 |
 | 3 | RWD 和行動裝置 | 10 | 0 |
@@ -37,8 +37,8 @@
   - `.gitignore` 包含 `.env*`（但不排除 `.env.example`）
 
 ### 0.2 建立 apps/web 骨架
-- 狀態：待辦 ｜ 難度：S ｜ 依賴：0.1
-- 內容：Vite + React 19 + Phaser 3 + TypeScript；React 的 `GameCanvas` 元件負責建立和銷毀 Phaser 遊戲，用 `import('phaser')` 動態載入；一個空的 MatchScene 顯示文字「Tennis」，上方疊一個 React 元件顯示標題；CSS Modules 和全域 CSS 變數檔；系統字型；介面文字放在 `src/i18n/zh-TW.ts`；ESLint `no-restricted-imports` 規則（見 [architecture.md](architecture.md#架構原則) 原則 9）
+- 狀態：完成 ｜ 難度：S ｜ 依賴：0.1
+- 內容：Vite + React 19 + Phaser 4 + TypeScript；React 的 `GameCanvas` 元件負責建立和銷毀 Phaser 遊戲，用 `import('phaser')` 動態載入；一個空的 MatchScene 顯示文字「Tennis」，上方疊一個 React 元件顯示標題；CSS Modules 和全域 CSS 變數檔；系統字型；介面文字放在 `src/i18n/zh-TW.ts`；ESLint `no-restricted-imports` 規則（見 [architecture.md](architecture.md#架構原則) 原則 9）
 - 驗收：
   - `pnpm --filter web dev` 能在瀏覽器看到 Phaser 畫面和上方的 React 元件
   - `GameCanvas` 卸載後再掛載，不會產生兩個 Phaser 遊戲（React StrictMode 下也一樣）

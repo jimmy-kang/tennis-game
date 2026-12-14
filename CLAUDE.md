@@ -2,7 +2,7 @@
 
 原創的 2.5D 網球遊戲。先做網頁版（RWD），之後用 Capacitor 包成 App，並加上後端和線上對戰。
 
-前端：Vite + React（介面）+ React Router hash 模式（頁面）+ Phaser 3（遊戲畫面）+ Zustand（狀態）+ TypeScript，pnpm monorepo。
+前端：Vite + React（介面）+ React Router hash 模式（頁面）+ Phaser 4（遊戲畫面）+ Zustand（狀態）+ TypeScript，pnpm monorepo。
 
 ## Spec
 
@@ -21,6 +21,7 @@
 - 路由管「在哪一頁」，store 管「頁面裡的資料」；Phaser 只讀 store，不讀路由
 - 輸入一律透過 `InputSource`（鍵盤、觸控、AI、網路都是）
 - 平台功能（儲存、震動等）都經過 `platform/`
+- 函式一律用 arrow function（`const f = () => {}`）；例外只有 class 的方法和 constructor。ESLint 會檢查
 - repo 是公開的：不能 commit `.env`、密碼、API key
 
 ## 溝通
