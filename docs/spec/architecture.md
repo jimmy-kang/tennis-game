@@ -105,6 +105,12 @@ tennis-game/
 └─ .github/workflows/
 ```
 
+### 共用套件的匯出方式
+
+- `packages/*` 直接匯出 TypeScript 原始碼（`"exports": { ".": "./src/index.ts" }`），不先建置。Vite 和 Vitest 可以直接讀，改了 core 不用重新建置
+- `packages/core` 的 `tsconfig.json` 不載入 DOM 和 Node 的型別（`lib: ["ES2022"]`、`types: []`），寫到瀏覽器 API 時型別檢查就會報錯，和 ESLint 規則雙重把關
+- Phase 5 的後端用 Node 執行時，要再決定怎麼讀這些原始碼（例如建置成 JS，或用 tsx），在 5.1 處理
+
 ## 架構原則
 
 這些原則是為了讓之後「包成 App」和「線上對戰」不需要重寫。違反時要先更新 spec 並說明原因。

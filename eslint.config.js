@@ -81,5 +81,39 @@ export default tseslint.config(
       ],
     },
   },
+  // 架構原則 1、2：core 是純邏輯，伺服器也要能執行同一份程式碼，而且結果要能重現
+  {
+    files: ['packages/core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'phaser', message: 'core 是純邏輯，不能使用 Phaser。' },
+            { name: 'react', message: 'core 是純邏輯，不能使用 React。' },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'window', message: 'core 不能使用瀏覽器 API。' },
+        { name: 'document', message: 'core 不能使用瀏覽器 API。' },
+        { name: 'localStorage', message: 'core 不能使用瀏覽器 API；儲存請透過 platform/。' },
+      ],
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: '結果要能重現：請用可以設定 seed 的亂數。',
+        },
+        {
+          object: 'Date',
+          property: 'now',
+          message: '結果要能重現：時間用「第幾幀」計算。',
+        },
+      ],
+    },
+  },
   prettier,
 );

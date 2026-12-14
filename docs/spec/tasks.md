@@ -12,7 +12,7 @@
 
 | Phase | 內容 | 任務數 | 完成 |
 |---|---|---|---|
-| 0 | 專案基礎 | 6 | 2 |
+| 0 | 專案基礎 | 6 | 3 |
 | 1 | 遊戲核心邏輯 | 8 | 0 |
 | 2 | 可以玩的單機版 | 9 | 0 |
 | 3 | RWD 和行動裝置 | 10 | 0 |
@@ -47,7 +47,7 @@
   - 標題文字來自 `src/i18n/zh-TW.ts`，元件裡沒有直接寫中文字串
 
 ### 0.3 建立 packages/core 骨架
-- 狀態：待辦 ｜ 難度：S ｜ 依賴：0.1
+- 狀態：完成 ｜ 難度：S ｜ 依賴：0.1
 - 內容：套件結構、Vitest、一個範例測試；ESLint 規則禁止 import `phaser`，並禁止使用 `window`、`document`、`localStorage`、`Math.random`、`Date.now`
 - 驗收：
   - `pnpm --filter core test` 通過

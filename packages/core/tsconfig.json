@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // 不載入 DOM 和 Node 的型別：core 必須能同時在瀏覽器和伺服器執行
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src"]
+}

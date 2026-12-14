@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tennis/core": "workspace:*",
     "phaser": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
