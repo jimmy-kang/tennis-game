@@ -52,6 +52,7 @@
 | 前端細節 | CSS Modules、TanStack Query（Phase 5 起）、Phaser 內建音效、文字集中在 `i18n/`、React Testing Library + Playwright、Sentry、PWA、Tweakpane | 2026-12-14 |
 | 版本 | Node 24 LTS、React 19、pnpm 用 `packageManager` 固定 | 2026-12-14 |
 | Phaser 版本 | Phaser 4（Phaser 3 已停止更新） | 2026-12-14 |
+| 網頁部署 | GitHub Pages，由 CI 通過後自動部署（repo 是公開的，免費） | 2026-12-14 |
 
 原因見 [architecture.md](architecture.md#技術選擇)。
 
@@ -64,7 +65,6 @@
 | 視角 | 俯視 / 後方視角 | **俯視**（比較好做） |
 | 美術風格 | 先用色塊，之後再換 | **先用色塊** |
 | 登入方式 | 訪客 / Email / Google / Apple | **訪客 + Email**，上架前加 Google 和 Apple |
-| 網頁部署 | GitHub Pages / Vercel / Cloudflare Pages | **GitHub Pages**（repo 是公開的） |
 | 後端部署 | Fly.io / Railway / Render | **Fly.io 東京** |
 | 資料庫託管 | Supabase / Neon / Fly.io Managed Postgres | **Supabase 東京**（有免費方案；只當 PostgreSQL 使用，不用 Supabase Auth 和它的 API，見 [backend.md](backend.md#部署)） |
 | 單機排行榜 | 非正式排行 / 重播驗證 / 不做 | **非正式排行**，重播驗證之後再評估（見 [backend.md](backend.md#排行榜)） |

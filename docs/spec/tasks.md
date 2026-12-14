@@ -12,7 +12,7 @@
 
 | Phase | 內容 | 任務數 | 完成 |
 |---|---|---|---|
-| 0 | 專案基礎 | 6 | 4 |
+| 0 | 專案基礎 | 6 | 5 |
 | 1 | 遊戲核心邏輯 | 8 | 0 |
 | 2 | 可以玩的單機版 | 9 | 0 |
 | 3 | RWD 和行動裝置 | 10 | 0 |
@@ -60,15 +60,15 @@
 - 驗收：apps/web 可以 import `@tennis/shared`
 
 ### 0.5 CI
-- 狀態：進行中 ｜ 難度：S ｜ 依賴：0.3
+- 狀態：完成 ｜ 難度：S ｜ 依賴：0.3
 - 內容：GitHub Actions，在 push 和 PR 時執行 install、lint、typecheck、test、build；加上 Dependabot（`.github/dependabot.yml`），每週檢查 npm 套件和 GitHub Actions 的更新
 - 驗收：
   - push 後 GitHub 的 Actions 頁面顯示綠勾
   - Dependabot 設定存在，GitHub 的 Insights → Dependency graph 頁面顯示已啟用
 
 ### 0.6 網頁版自動部署
-- 狀態：待辦 ｜ 難度：S ｜ 依賴：0.2, 0.5
-- 內容：push 到 main 時自動部署 apps/web 到 GitHub Pages；Vite 的 `base` 設成 `/tennis-game/`
+- 狀態：進行中 ｜ 難度：S ｜ 依賴：0.2, 0.5
+- 內容：push 到 main 而且 CI 的 check、test、build 都通過時，自動部署 apps/web 到 GitHub Pages（CI 的 `deploy` job）；Vite 的 `base` 設成相對路徑 `./`，GitHub Pages 的 `/tennis-game/` 和 Capacitor 都能用
 - 驗收：`https://jimmy-kang.github.io/tennis-game/` 能看到畫面，圖片和 JS 都正常載入
 
 ---
