@@ -1,6 +1,8 @@
 // packages/core：純遊戲邏輯，規則見 docs/spec/architecture.md 的架構原則 1、2
 export * from './court';
+export * from './ball';
 export { clamp } from './math';
+export * from './params';
 export * from './random';
 export * from './time';
 export * from './vector';
