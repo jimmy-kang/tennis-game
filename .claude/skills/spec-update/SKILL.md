@@ -11,11 +11,11 @@ description: 更新網球遊戲的 spec（docs/spec/）：新增、修改、拆�
 
 | 文件 | 改什麼 |
 |---|---|
-| `overview.md` | 目標、範圍（要做 / 暫時不做）、平台、待決定事項 |
+| `overview.md` | 目標、MVP 範圍、範圍（要做 / 暫時不做）、平台、待決定事項 |
 | `architecture.md` | 技術選擇、repo 結構、架構原則 |
 | `gameplay.md` | 規則、操作、擊球、AI |
 | `online.md` | 線上對戰 |
-| `tasks.md` | 任務、依賴、驗收條件、狀態 |
+| `tasks.md` | MVP 的順序、任務、依賴、驗收條件、狀態 |
 
 一個變動常常同時影響好幾份文件，例如「加入雙打」會改 overview 的範圍、gameplay 的規則，也要新增任務。把受影響的文件都更新。
 
@@ -60,6 +60,7 @@ description: 更新網球遊戲的 spec（docs/spec/）：新增、修改、拆�
 - 依賴的任務都存在，而且沒有循環依賴
 - 依賴指向比較後面的 Phase 時，告訴使用者，確認順序合理
 - 「進度總覽」表格的任務數和完成數正確
+- 新增、拆分或擱置任務時，tasks.md 的「MVP」一節和 overview.md 的 MVP 範圍還是正確的
 - `overview.md` 的「待決定事項」：已經決定的項目改成寫決定的結果，並更新受影響的文件和任務
 - 變動如果違反 `architecture.md` 的架構原則，要特別提醒使用者，並在 architecture.md 記錄原因
 

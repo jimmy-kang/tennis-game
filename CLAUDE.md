@@ -4,6 +4,8 @@
 
 前端：Vite + React（介面）+ React Router hash 模式（頁面）+ Phaser 4（遊戲畫面）+ Zustand（狀態）+ TypeScript，pnpm monorepo。
 
+**目前目標：MVP**（桌機上對簡單難度的電腦打完一盤短盤）。範圍見 [docs/spec/overview.md](docs/spec/overview.md#mvp)，順序見 [docs/spec/tasks.md](docs/spec/tasks.md#mvp)。
+
 ## Spec
 
 `docs/spec/` 是開發的唯一依據，先讀 [docs/spec/README.md](docs/spec/README.md)。
