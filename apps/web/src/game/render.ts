@@ -5,6 +5,8 @@ import {
   COURT_HALF_LENGTH,
   COURT_HALF_WIDTH,
   SERVICE_LINE_DISTANCE,
+  type Player,
+  type Side,
   type Vec3,
 } from '@tennis/core';
 import { COLORS } from './colors';
@@ -25,9 +27,10 @@ export const drawCourt = (g: GameObjects.Graphics): void => {
   const w = COURT_HALF_WIDTH;
   const l = COURT_HALF_LENGTH;
   const s = SERVICE_LINE_DISTANCE;
-  const topLeft = groundToScreen(-w - 1.5, l + 2);
+  // 場地底色延伸到底線後，球員退到底線後面時還在場地上
+  const topLeft = groundToScreen(-w - 2, l + 4);
   g.fillStyle(COLORS.court);
-  g.fillRect(topLeft.x, topLeft.y, metersToPixels(2 * w + 3), metersToPixels(2 * l + 4));
+  g.fillRect(topLeft.x, topLeft.y, metersToPixels(2 * w + 4), metersToPixels(2 * l + 8));
 
   g.lineStyle(LINE_WIDTH, COLORS.line);
   line(g, -w, -l, w, -l);
@@ -54,4 +57,43 @@ export const drawBall = (g: GameObjects.Graphics, pos: Vec3): void => {
   g.fillEllipse(shadow.x, shadow.y, radius * 2, radius * 1.2);
   g.fillStyle(COLORS.ball);
   g.fillCircle(ball.x, ball.y, radius);
+};
+
+const PLAYER_RADIUS = 0.45;
+const RACKET_DISTANCE = 0.9;
+
+/**
+ * 球拍的角度（畫面座標，0 是右邊、90 度是下面）。
+ * 近端球員面向畫面上方：平常拍子在右手邊，揮拍時從右後方經過身體前面揮到左前方。
+ * 遠端球員面向畫面下方，角度轉 180 度。
+ */
+export const racketAngle = (side: Side, progress: number | null): number => {
+  const near = progress === null ? 0 : 45 - 195 * progress;
+  return side === 'near' ? near : near + 180;
+};
+
+/** 畫出球員：身體、碰得到球的範圍、球拍 */
+export const drawPlayer = (
+  g: GameObjects.Graphics,
+  player: Player,
+  color: number,
+  progress: number | null,
+  reach: number,
+): void => {
+  const c = groundToScreen(player.pos.x, player.pos.y);
+  g.lineStyle(1, color, 0.35);
+  g.strokeCircle(c.x, c.y, metersToPixels(reach));
+
+  const angle = (racketAngle(player.side, progress) * Math.PI) / 180;
+  const head = {
+    x: c.x + Math.cos(angle) * metersToPixels(RACKET_DISTANCE),
+    y: c.y + Math.sin(angle) * metersToPixels(RACKET_DISTANCE),
+  };
+  g.lineStyle(3, COLORS.racket);
+  g.lineBetween(c.x, c.y, head.x, head.y);
+  g.fillStyle(COLORS.racket, progress === null ? 0.6 : 1);
+  g.fillCircle(head.x, head.y, 5);
+
+  g.fillStyle(color);
+  g.fillCircle(c.x, c.y, metersToPixels(PLAYER_RADIUS));
 };

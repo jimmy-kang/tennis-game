@@ -61,10 +61,29 @@ export type PlayerParams = Readonly<{
   backRoom: number;
 }>;
 
+/** 揮拍：揮拍的長度、最佳時機、碰得到球的範圍 */
+export type SwingParams = Readonly<{
+  /** 一次揮拍持續幾幀 */
+  frames: number;
+  /** 揮拍開始後第幾幀是最佳擊球時機 */
+  sweetFrame: number;
+  /** 左右碰得到球的距離（m） */
+  reach: number;
+  /** 球在球員前方多近時開始擊球（m） */
+  contactAhead: number;
+  /** 球已經過了球員，最多還能在身後多遠打到（m） */
+  contactBehind: number;
+  /** 碰得到球的最高高度（m） */
+  maxHeight: number;
+  /** 揮拍時移動速度的比例 */
+  moveFactor: number;
+}>;
+
 export type GameParams = Readonly<{
   ball: BallParams;
   hit: HitParams;
   player: PlayerParams;
+  swing: SwingParams;
 }>;
 
 export const DEFAULT_PARAMS: GameParams = {
@@ -100,5 +119,14 @@ export const DEFAULT_PARAMS: GameParams = {
     netGap: 0.4,
     sideRoom: 3.5,
     backRoom: 4.5,
+  },
+  swing: {
+    frames: 18,
+    sweetFrame: 7,
+    reach: 1.6,
+    contactAhead: 0.7,
+    contactBehind: 1,
+    maxHeight: 2.8,
+    moveFactor: 0.4,
   },
 };

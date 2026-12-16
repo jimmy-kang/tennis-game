@@ -6,6 +6,7 @@ export * from './hit';
 export { clamp } from './math';
 export * from './params';
 export * from './player';
+export * from './rally';
 export * from './random';
 export * from './time';
 export * from './vector';
