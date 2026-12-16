@@ -1,4 +1,5 @@
 import { AUTO, Game, Scale } from 'phaser';
+import { COLORS } from './colors';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
 import { MatchScene } from './scenes/MatchScene';
 
@@ -12,7 +13,7 @@ export const mountGame = (parent: HTMLElement): (() => void) => {
     parent,
     width: GAME_WIDTH,
     height: GAME_HEIGHT,
-    backgroundColor: '#1d5c2e',
+    backgroundColor: COLORS.surround,
     scale: {
       mode: Scale.FIT,
       autoCenter: Scale.CENTER_BOTH,
