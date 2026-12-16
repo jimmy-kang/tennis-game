@@ -47,9 +47,24 @@ export type HitParams = Readonly<{
   poorNetError: number;
 }>;
 
+/** 球員移動 */
+export type PlayerParams = Readonly<{
+  /** 最高速度（m/s） */
+  maxSpeed: number;
+  /** 加速度（m/s²），也用在減速和轉向 */
+  acceleration: number;
+  /** 球員和球網至少保持的距離（m） */
+  netGap: number;
+  /** 球員可以跑到邊線外多遠（m） */
+  sideRoom: number;
+  /** 球員可以退到底線後多遠（m） */
+  backRoom: number;
+}>;
+
 export type GameParams = Readonly<{
   ball: BallParams;
   hit: HitParams;
+  player: PlayerParams;
 }>;
 
 export const DEFAULT_PARAMS: GameParams = {
@@ -78,5 +93,12 @@ export const DEFAULT_PARAMS: GameParams = {
     goodSpread: 0.9,
     poorSpread: 3,
     poorNetError: 4,
+  },
+  player: {
+    maxSpeed: 6.5,
+    acceleration: 35,
+    netGap: 0.4,
+    sideRoom: 3.5,
+    backRoom: 4.5,
   },
 };
