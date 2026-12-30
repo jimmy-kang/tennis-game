@@ -22,22 +22,22 @@ export const SOLO_LAYOUT: KeyLayout = {
   flat: ['KeyJ'],
 };
 
-/** 同一台裝置雙人時的玩家 1：WASD 移動，J 擊球 */
+/** 同一台裝置雙人時的玩家 1：WASD 移動，空白鍵擊球 */
 export const P1_LAYOUT: KeyLayout = {
   up: ['KeyW'],
   down: ['KeyS'],
   left: ['KeyA'],
   right: ['KeyD'],
-  flat: ['KeyJ'],
+  flat: ['Space'],
 };
 
-/** 同一台裝置雙人時的玩家 2：方向鍵移動，空白鍵擊球 */
+/** 同一台裝置雙人時的玩家 2：方向鍵移動，J 擊球 */
 export const P2_LAYOUT: KeyLayout = {
   up: ['ArrowUp'],
   down: ['ArrowDown'],
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
-  flat: ['Space'],
+  flat: ['KeyJ'],
 };
 
 /** 正在輸入文字時（例如開發用的調參數面板），不當成遊戲操作 */

@@ -7,7 +7,7 @@ import type { PlayMode } from './mode';
 
 /**
  * 單人：玩家 1 可以用 WASD 或方向鍵，玩家 2 先不動（AI 在 2.5 加入）。
- * 雙人：玩家 1 用 WASD 和 J，玩家 2 用方向鍵和空白鍵。
+ * 雙人：玩家 1 用 WASD 和空白鍵，玩家 2 用方向鍵和 J。
  */
 export const createPlayerInputs = (
   target: EventTarget,
