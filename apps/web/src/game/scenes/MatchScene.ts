@@ -34,6 +34,8 @@ export type MatchSceneData = Readonly<{
   settings: MatchSettings;
   /** 這一幀有沒有按發球機的鍵 */
   consumeFeedRequest: () => boolean;
+  /** 每次畫面更新後呼叫，例如開發模式的面板顯示 core 的狀態 */
+  onFrame?: (state: RallyState) => void;
 }>;
 
 /** 球不見之後，等多久發球機自動送下一顆（幀） */
@@ -79,6 +81,7 @@ export class MatchScene extends Scene {
     this.accumulatorMs = step.accumulatorMs;
     for (let i = 0; i < step.steps; i += 1) this.tick();
     this.draw();
+    this.sceneData.onFrame?.(this.state);
   }
 
   /** 前進一幀 */
