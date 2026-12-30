@@ -1,27 +1,33 @@
 import { AUTO, Game, Scale } from 'phaser';
+import type { MatchState } from '@tennis/core';
 import { createKeyTracker } from '../input/keyboard';
 import type { PlayMode } from '../input/mode';
 import { createPlayerInputs } from '../input/players';
+import { createServeOnlyInput } from '../input/serveOnly';
 import { COLORS } from './colors';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
 import type { DebugPane } from './debug/pane';
 import { createTunableParams } from './debug/tunable';
-import { MatchScene, type MatchSceneData, type MatchSettings } from './scenes/MatchScene';
+import { MatchScene, type MatchSceneData } from './scenes/MatchScene';
+import {
+  PracticeScene,
+  type PracticeSceneData,
+  type PracticeSettings,
+} from './scenes/PracticeScene';
 
 /**
  * 在 parent 裡建立 Phaser 遊戲，回傳銷毀函式。
  * 這是 React 唯一能載入的 game 檔案（由 GameCanvas 用 import() 延遲載入）。
+ *
+ * - 單人、雙人：比賽（MatchScene），規則和計分都由 core 決定
+ * - 練習：開發用的發球機（PracticeScene），只在開發模式有
  */
 export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => void) => {
-  const inputs = createPlayerInputs(window, mode);
-  // 開發用的發球機：按 R 從對面送一顆球過來
-  const feedKey = ['KeyR'];
-  const devKeys = createKeyTracker(window, feedKey);
-  // 雙人時輪流送給兩位玩家
-  const settings: MatchSettings = {
-    autoFeed: true,
-    feedTarget: mode === '2p' ? 'alternate' : 'p1',
-  };
+  // 單人時電腦還不會打（2.5），先用只會發球的暫時輸入，比賽才不會卡住
+  let latestMatch: MatchState | undefined;
+  const opponent = mode === 'solo' ? createServeOnlyInput('p2', () => latestMatch) : undefined;
+  const inputs = createPlayerInputs(window, mode, opponent);
+  const cleanups: (() => void)[] = [inputs.p1.destroy, inputs.p2.destroy];
 
   const game = new Game({
     type: AUTO,
@@ -36,8 +42,38 @@ export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => 
   });
   // 參數是可以修改的副本：開發模式的 Tweakpane 直接改這個物件，遊戲下一幀就會用新的值
   const params = createTunableParams();
+  let settings: PracticeSettings | undefined;
   let debugPane: DebugPane | undefined;
   let destroyed = false;
+
+  if (mode === 'practice') {
+    // 開發用的發球機：按 R 從對面送一顆球過來
+    const feedKey = ['KeyR'];
+    const devKeys = createKeyTracker(window, feedKey);
+    cleanups.push(devKeys.destroy);
+    settings = { autoFeed: true, feedTarget: 'p1' };
+    const data: PracticeSceneData = {
+      inputs,
+      params,
+      settings,
+      consumeFeedRequest: () => devKeys.consumePress(feedKey),
+      onFrame: (rally) => debugPane?.update(rally),
+    };
+    game.scene.add('PracticeScene', PracticeScene, true, data);
+  } else {
+    const data: MatchSceneData = {
+      inputs,
+      params,
+      // 每場比賽用不同的 seed；core 不能用 Math.random，所以在這裡產生
+      seed: Math.floor(Math.random() * 2 ** 31),
+      onTick: (match) => {
+        latestMatch = match;
+      },
+      onFrame: (match) => debugPane?.update(match.rally, match),
+    };
+    game.scene.add('MatchScene', MatchScene, true, data);
+  }
+
   // 正式版的 import.meta.env.DEV 是 false，整段連同 Tweakpane 都不會打包進去
   if (import.meta.env.DEV) {
     void import('./debug/pane').then(({ createDebugPane }) => {
@@ -45,21 +81,10 @@ export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => 
     });
   }
 
-  const data: MatchSceneData = {
-    inputs,
-    params,
-    settings,
-    consumeFeedRequest: () => devKeys.consumePress(feedKey),
-    onFrame: (state) => debugPane?.update(state),
-  };
-  game.scene.add('MatchScene', MatchScene, true, data);
-
   return () => {
     destroyed = true;
     debugPane?.destroy();
-    inputs.p1.destroy();
-    inputs.p2.destroy();
-    devKeys.destroy();
+    for (const c of cleanups) c();
     game.destroy(true);
   };
 };

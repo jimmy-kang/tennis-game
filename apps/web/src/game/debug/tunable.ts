@@ -5,6 +5,7 @@
 import {
   DEFAULT_PARAMS,
   type GameParams,
+  type MatchState,
   type RallyState,
   type Vec2,
   type Vec3,
@@ -95,6 +96,10 @@ export const resetParams = (target: TunableParams): void => {
 export type DebugStats = {
   fps: number;
   frame: number;
+  /** 比賽階段，例如 serveReady(1)、rally、dead(point p1 out) */
+  phase: string;
+  /** 比分：這一局的分數、局數、發球者 */
+  score: string;
   ball: string;
   ballSpeed: number;
   lastHitter: string;
@@ -105,6 +110,8 @@ export type DebugStats = {
 export const createDebugStats = (): DebugStats => ({
   fps: 0,
   frame: 0,
+  phase: '-',
+  score: '-',
   ball: '-',
   ballSpeed: 0,
   lastHitter: '-',
@@ -116,8 +123,36 @@ const fmt = (n: number): string => n.toFixed(2);
 const fmtVec = (v: Vec2 | Vec3): string =>
   'z' in v ? `${fmt(v.x)}, ${fmt(v.y)}, ${fmt(v.z)}` : `${fmt(v.x)}, ${fmt(v.y)}`;
 
-/** 把 core 的狀態寫進 stats（位置單位是公尺，球速是 m/s） */
-export const updateDebugStats = (stats: DebugStats, state: RallyState, fps: number): void => {
+const describePhase = (phase: MatchState['phase']): string => {
+  switch (phase.type) {
+    case 'serveReady':
+    case 'serve':
+      return `${phase.type}(${phase.serveNumber})`;
+    case 'rally':
+      return `rally(bounces ${phase.bounces})`;
+    case 'dead': {
+      const o = phase.outcome;
+      if (o.type === 'point') return `dead(point ${o.winner} ${o.reason})`;
+      if (o.type === 'fault') return `dead(fault ${o.reason})`;
+      return 'dead(let)';
+    }
+    case 'matchOver':
+      return `matchOver(${phase.winner})`;
+  }
+};
+
+/** 把 core 的狀態寫進 stats（位置單位是公尺，球速是 m/s）；練習時沒有 match */
+export const updateDebugStats = (
+  stats: DebugStats,
+  state: RallyState,
+  fps: number,
+  match?: MatchState,
+): void => {
+  if (match) {
+    const { points, games, server } = match.score;
+    stats.phase = describePhase(match.phase);
+    stats.score = `${points.p1}-${points.p2} · games ${games.p1}-${games.p2} · ${server} serves`;
+  }
   const { ball, players } = state;
   stats.fps = Math.round(fps);
   stats.frame = state.frame;

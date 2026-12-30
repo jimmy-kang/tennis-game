@@ -1,181 +1,102 @@
-import { Scene, type GameObjects } from 'phaser';
+import type { GameObjects } from 'phaser';
 import {
-  PLAYER_IDS,
-  advanceFixedStep,
-  createRally,
-  feedBall,
-  stepRally,
-  swingProgress,
+  DEFAULT_MATCH_CONFIG,
+  createMatch,
+  stepMatch,
   type GameParams,
+  type MatchEvent,
+  type MatchState,
   type PlayerId,
-  type RallyEvent,
   type RallyState,
-  type Vec2,
 } from '@tennis/core';
 import { t } from '../../i18n';
 import type { InputSource } from '../../input/InputSource';
-import { COLORS } from '../colors';
-import { FONT_FAMILY } from '../constants';
-import { timingLabel } from '../labels';
+import { FONT_FAMILY, GAME_WIDTH } from '../constants';
+import { phaseLabel } from '../labels';
 import { groundToScreen } from '../projection';
-import { drawBall, drawBounceMark, drawCourt, drawPlayer } from '../render';
-
-/** 開發和測試用的設定，可以在 Tweakpane 裡即時修改 */
-export type MatchSettings = {
-  /** 場上沒有球時，發球機自動送球 */
-  autoFeed: boolean;
-  /** 發球機送球給誰；alternate 是兩位玩家輪流 */
-  feedTarget: PlayerId | 'alternate';
-};
+import { CourtScene } from './CourtScene';
 
 export type MatchSceneData = Readonly<{
   inputs: Readonly<Record<PlayerId, InputSource>>;
   params: GameParams;
-  settings: MatchSettings;
-  /** 這一幀有沒有按發球機的鍵 */
-  consumeFeedRequest: () => boolean;
+  /** 亂數的 seed；同樣的 seed 和輸入會打出同樣的比賽 */
+  seed: number;
+  /** 每一幀推進 core 之後呼叫，例如暫時的發球輸入要讀比賽狀態 */
+  onTick?: (state: MatchState) => void;
   /** 每次畫面更新後呼叫，例如開發模式的面板顯示 core 的狀態 */
-  onFrame?: (state: RallyState) => void;
+  onFrame?: (state: MatchState) => void;
 }>;
 
-/** 球不見之後，等多久發球機自動送下一顆（幀） */
-const AUTO_FEED_DELAY = 60;
-/** 落點標記顯示多久（幀） */
-const BOUNCE_MARK_FRAMES = 90;
-
-type BounceMark = Readonly<{ position: Vec2; frame: number }>;
-
 /**
- * 比賽畫面：用固定時間步長推進 core 的狀態，再把狀態畫出來。
- * 畫面不做任何規則判斷（架構原則 7），輸入只來自 InputSource（架構原則 3）。
+ * 比賽畫面：發球、規則判定、計分、換發球、換場都由 core 的 stepMatch 決定，
+ * 這裡只把狀態畫出來，並在上方顯示目前的比賽階段。
  */
-export class MatchScene extends Scene {
+export class MatchScene extends CourtScene {
   private sceneData!: MatchSceneData;
-  private state: RallyState = createRally();
-  private accumulatorMs = 0;
-  private noBallFrames = 0;
-  private lastFeedTarget: PlayerId = 'p2';
-  private bounceMarks: BounceMark[] = [];
-  private dynamic!: GameObjects.Graphics;
+  private match: MatchState = createMatch();
+  private banner!: GameObjects.Text;
 
   constructor() {
     super('MatchScene');
   }
 
+  protected get rally(): RallyState {
+    return this.match.rally;
+  }
+
   init(data: MatchSceneData): void {
     this.sceneData = data;
-    this.state = createRally();
-    this.accumulatorMs = 0;
-    this.noBallFrames = AUTO_FEED_DELAY;
-    this.lastFeedTarget = 'p2';
-    this.bounceMarks = [];
+    this.resetView(data.params);
+    this.match = createMatch({ ...DEFAULT_MATCH_CONFIG, seed: data.seed });
   }
 
-  create(): void {
-    drawCourt(this.add.graphics());
-    this.dynamic = this.add.graphics();
+  override create(): void {
+    super.create();
+    // 放在球網上方：只在發球準備和死球時顯示，不會擋住對打中的球
+    const net = groundToScreen(0, 0);
+    this.banner = this.add
+      .text(GAME_WIDTH / 2, net.y - 45, '', {
+        fontFamily: FONT_FAMILY,
+        fontSize: '30px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#000000',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(10);
   }
 
-  override update(_time: number, delta: number): void {
-    const step = advanceFixedStep(this.accumulatorMs, delta);
-    this.accumulatorMs = step.accumulatorMs;
-    for (let i = 0; i < step.steps; i += 1) this.tick();
-    this.draw();
-    this.sceneData.onFrame?.(this.state);
-  }
-
-  /** 前進一幀 */
-  private tick(): void {
-    const { inputs, params, settings } = this.sceneData;
-    const wantsFeed = this.sceneData.consumeFeedRequest();
-    if (wantsFeed || (settings.autoFeed && this.noBallFrames >= AUTO_FEED_DELAY)) {
-      const target =
-        settings.feedTarget === 'alternate'
-          ? this.lastFeedTarget === 'p1'
-            ? 'p2'
-            : 'p1'
-          : settings.feedTarget;
-      this.lastFeedTarget = target;
-      this.state = feedBall(this.state, target, params).state;
-      this.noBallFrames = 0;
-    }
-
+  protected tick(): void {
+    const { inputs, params } = this.sceneData;
     const commands = { p1: inputs.p1.read(), p2: inputs.p2.read() };
-    const result = stepRally(this.state, commands, params);
-    this.state = result.state;
-    this.noBallFrames = this.state.ball ? 0 : this.noBallFrames + 1;
-    for (const event of result.events) this.onEvent(event);
-    this.bounceMarks = this.bounceMarks.filter(
-      (m) => this.state.frame - m.frame < BOUNCE_MARK_FRAMES,
-    );
+    const result = stepMatch(this.match, commands, params);
+    this.match = result.state;
+    for (const event of result.events) this.showMatchEvent(event);
+    this.sceneData.onTick?.(this.match);
   }
 
-  private onEvent(event: RallyEvent): void {
+  private showMatchEvent(event: MatchEvent): void {
     switch (event.type) {
+      case 'net':
+        if (event.contact === 'cord') {
+          const hitter = this.match.rally.lastHitter;
+          if (hitter && hitter !== 'feeder') this.popup(hitter, t.match.netCord, false);
+        }
+        break;
       case 'hit':
-        this.popup(
-          event.playerId,
-          timingLabel(event.quality, event.hit.timing),
-          event.quality === 'perfect',
-        );
-        break;
       case 'whiff':
-        this.popup(event.playerId, t.timing.whiff, false);
-        break;
       case 'bounce':
-        this.bounceMarks.push({ position: event.position, frame: this.state.frame });
+        this.showRallyEvent(event);
         break;
       default:
         break;
     }
   }
 
-  /** 在球員上方顯示一段往上飄、慢慢消失的文字 */
-  private popup(playerId: PlayerId, text: string, highlight: boolean): void {
-    const pos = this.state.players[playerId].pos;
-    const p = groundToScreen(pos.x, pos.y);
-    const label = this.add
-      .text(p.x, p.y - 30, text, {
-        fontFamily: FONT_FAMILY,
-        fontSize: highlight ? '28px' : '22px',
-        fontStyle: 'bold',
-        color: highlight ? '#ffe14d' : '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5);
-    this.tweens.add({
-      targets: label,
-      y: p.y - 70,
-      alpha: 0,
-      duration: 800,
-      onComplete: () => label.destroy(),
-    });
-  }
-
-  private draw(): void {
-    const g = this.dynamic;
-    const { params } = this.sceneData;
-    g.clear();
-    for (const mark of this.bounceMarks) {
-      drawBounceMark(
-        g,
-        mark.position.x,
-        mark.position.y,
-        (this.state.frame - mark.frame) / BOUNCE_MARK_FRAMES,
-      );
-    }
-    // 遠端的球員先畫，近端的球員疊在上面
-    for (const id of [...PLAYER_IDS].reverse()) {
-      const player = this.state.players[id];
-      drawPlayer(
-        g,
-        player,
-        COLORS[id],
-        swingProgress(player, this.state.frame, params),
-        params.swing.reach,
-      );
-    }
-    if (this.state.ball) drawBall(g, this.state.ball.pos);
+  protected override afterDraw(): void {
+    const text = phaseLabel(this.match.phase, this.match.score);
+    if (this.banner.text !== text) this.banner.setText(text);
+    this.sceneData.onFrame?.(this.match);
   }
 }

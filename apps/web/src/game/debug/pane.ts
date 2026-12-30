@@ -3,9 +3,9 @@
 // 只能用 import.meta.env.DEV 判斷後動態載入（見 mount.ts），正式版不會包含 Tweakpane。
 
 import type { Game } from 'phaser';
-import type { RallyState } from '@tennis/core';
+import type { MatchState, RallyState } from '@tennis/core';
 import { Pane } from 'tweakpane';
-import type { MatchSettings } from '../scenes/MatchScene';
+import type { PracticeSettings } from '../scenes/PracticeScene';
 import {
   PARAM_GROUPS,
   PARAM_RANGES,
@@ -17,14 +17,15 @@ import {
 
 export type DebugPane = Readonly<{
   /** 每一幀呼叫，更新顯示的狀態 */
-  update: (state: RallyState) => void;
+  update: (rally: RallyState, match?: MatchState) => void;
   destroy: () => void;
 }>;
 
 export const createDebugPane = (
   game: Game,
   params: TunableParams,
-  settings: MatchSettings,
+  /** 練習模式的發球機設定；比賽時沒有 */
+  settings?: PracticeSettings,
 ): DebugPane => {
   const pane = new Pane({ title: 'Dev', expanded: true });
   const stats = createDebugStats();
@@ -40,15 +41,19 @@ export const createDebugPane = (
   const integer = (v: number) => v.toFixed(0);
   state.addBinding(stats, 'fps', { readonly: true, interval: 200, format: integer });
   state.addBinding(stats, 'frame', { readonly: true, interval: 100, format: integer });
-  for (const key of ['ball', 'ballSpeed', 'lastHitter', 'p1', 'p2'] as const) {
+  const keys = ['phase', 'score', 'ball', 'ballSpeed', 'lastHitter', 'p1', 'p2'] as const;
+  for (const key of keys) {
+    if ((key === 'phase' || key === 'score') && settings) continue;
     state.addBinding(stats, key, { readonly: true, interval: 100 });
   }
 
-  const feeder = pane.addFolder({ title: 'feeder' });
-  feeder.addBinding(settings, 'autoFeed');
-  feeder.addBinding(settings, 'feedTarget', {
-    options: { p1: 'p1', p2: 'p2', alternate: 'alternate' },
-  });
+  if (settings) {
+    const feeder = pane.addFolder({ title: 'feeder' });
+    feeder.addBinding(settings, 'autoFeed');
+    feeder.addBinding(settings, 'feedTarget', {
+      options: { p1: 'p1', p2: 'p2', alternate: 'alternate' },
+    });
+  }
 
   for (const group of PARAM_GROUPS) {
     const folder = pane.addFolder({ title: group, expanded: group === 'hit' });
@@ -63,7 +68,7 @@ export const createDebugPane = (
   });
 
   return {
-    update: (s) => updateDebugStats(stats, s, game.loop.actualFps),
+    update: (rally, match) => updateDebugStats(stats, rally, game.loop.actualFps, match),
     destroy: () => pane.dispose(),
   };
 };

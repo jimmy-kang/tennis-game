@@ -4,7 +4,7 @@ import styles from './App.module.css';
 import { GameCanvas } from './GameCanvas';
 
 // 網址參數在頁面載入後不會變，讀一次就好
-const mode = parsePlayMode(window.location.search);
+const mode = parsePlayMode(window.location.search, import.meta.env.DEV);
 
 export const App = () => {
   return (

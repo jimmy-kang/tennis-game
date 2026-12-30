@@ -2,8 +2,31 @@
 export const zhTW = {
   appTitle: '網球',
   controlsHint: {
-    solo: 'WASD／方向鍵 移動 · J 擊球（同時按方向鍵控制落點）· R 發球機 · 網址加上 ?mode=2p 可以兩人對打',
-    '2p': '玩家 1：WASD 移動、J 擊球 · 玩家 2：方向鍵移動、/ 擊球 · R 發球機',
+    solo: 'WASD／方向鍵 移動 · J 擊球和發球（同時按方向鍵控制落點）· 網址加上 ?mode=2p 可以兩人對打',
+    '2p': '玩家 1：WASD 移動、J 擊球和發球 · 玩家 2：方向鍵移動、/ 擊球和發球',
+    practice: '練習：WASD／方向鍵 移動 · J 擊球 · R 發球機',
+  },
+  players: {
+    p1: '玩家 1',
+    p2: '玩家 2',
+  },
+  match: {
+    serve: (player: string) => `${player} 發球`,
+    secondServe: (player: string) => `${player} 二發`,
+    fault: {
+      out: '發球出界',
+      net: '發球掛網',
+    },
+    let: '擦網重發',
+    netCord: '擦網',
+    point: (player: string, reason: string) => `${player} 得分 · ${reason}`,
+    reason: {
+      doubleFault: '雙發失誤',
+      out: '出界',
+      net: '掛網',
+      doubleBounce: '沒接到',
+    },
+    matchOver: (player: string) => `${player} 獲勝！`,
   },
   timing: {
     perfect: '完美！',

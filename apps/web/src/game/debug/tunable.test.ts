@@ -1,4 +1,4 @@
-import { DEFAULT_PARAMS, createRally, feedBall } from '@tennis/core';
+import { DEFAULT_PARAMS, createMatch, createRally, feedBall } from '@tennis/core';
 import { describe, expect, it } from 'vitest';
 import {
   PARAM_GROUPS,
@@ -51,5 +51,13 @@ describe('調參數', () => {
     expect(stats.ball.split(', ')).toHaveLength(3);
     expect(stats.ballSpeed).toBeGreaterThan(10);
     expect(stats.lastHitter).toBe('feeder');
+  });
+
+  it('比賽時也顯示比賽階段和比分', () => {
+    const stats = createDebugStats();
+    const match = createMatch();
+    updateDebugStats(stats, match.rally, 60, match);
+    expect(stats.phase).toBe('serveReady(1)');
+    expect(stats.score).toBe('0-0 · games 0-0 · p1 serves');
   });
 });
