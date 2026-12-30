@@ -6,6 +6,15 @@ export const zhTW = {
     '2p': '玩家 1：WASD 移動、J 擊球和發球 · 玩家 2：方向鍵移動、/ 擊球和發球 · Esc 暫停',
     practice: '練習：WASD／方向鍵 移動 · J 擊球 · R 發球機',
   },
+  scoreboard: {
+    label: '記分板',
+    games: '局',
+    points: '分',
+    sets: '盤',
+    server: '發球',
+    deuce: 'Deuce',
+    advantage: 'Ad',
+  },
   pause: {
     notice: '暫停中 · 按 Esc 繼續',
   },
@@ -28,6 +37,7 @@ export const zhTW = {
       out: '出界',
       net: '掛網',
       doubleBounce: '沒接到',
+      ace: 'Ace',
     },
     matchOver: (player: string) => `${player} 獲勝！`,
   },

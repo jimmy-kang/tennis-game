@@ -60,7 +60,7 @@ const inRally = (
   return {
     ...m,
     rally: { ...m.rally, ball: { pos: vec3(from.x, from.y, from.z), vel }, lastHitter: hitter },
-    phase: { type: 'rally', bounces: 0, touchedNet: false },
+    phase: { type: 'rally', bounces: 0, touchedNet: false, afterServe: false },
   };
 };
 
@@ -114,9 +114,9 @@ describe('發球', () => {
     expect(bounce?.type === 'bounce' && bounce.position.y).toBeLessThan(box.maxY);
   });
 
-  it('接發球者沒接到，發球者得分', () => {
+  it('接發球者沒碰到發球，發球者得分（Ace）', () => {
     const { state, events } = playPoint(createMatch(), accurate);
-    expect(pointWon(events)).toEqual({ type: 'pointWon', winner: 'p1', reason: 'doubleBounce' });
+    expect(pointWon(events)).toEqual({ type: 'pointWon', winner: 'p1', reason: 'ace' });
     expect(state.score.points).toEqual({ p1: 1, p2: 0 });
   });
 
@@ -265,7 +265,7 @@ describe('對打的判定', () => {
     }
     expect(events.some((e) => e.type === 'hit' && e.playerId === 'p2')).toBe(true);
     expect(events.some((e) => e.type === 'bounce')).toBe(false);
-    expect(s.phase).toEqual({ type: 'rally', bounces: 0, touchedNet: false });
+    expect(s.phase).toEqual({ type: 'rally', bounces: 0, touchedNet: false, afterServe: false });
   });
 });
 
@@ -300,7 +300,7 @@ describe('一整局和一整盤', () => {
     for (let i = 0; i < 4; i += 1) s = pointTo(s, 'p1').state;
     expect(s.score.sides.p2).toBe('near');
     const { state, events } = pointTo(s, 'p2');
-    expect(pointWon(events)?.reason).toBe('doubleBounce');
+    expect(pointWon(events)?.reason).toBe('ace');
     expect(state.score.points).toEqual({ p1: 0, p2: 1 });
   });
 

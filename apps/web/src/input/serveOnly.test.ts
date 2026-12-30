@@ -28,7 +28,7 @@ describe('只會發球的暫時輸入', () => {
     let state = at(100, 'p1');
     const input = createServeOnlyInput('p2', () => state, 0);
     expect(input.read()).toEqual({ move: { x: 0, y: 0 }, shot: null });
-    state = at(100, 'p2', { type: 'rally', bounces: 0, touchedNet: false });
+    state = at(100, 'p2', { type: 'rally', bounces: 0, touchedNet: false, afterServe: false });
     expect(input.read().shot).toBeNull();
   });
 

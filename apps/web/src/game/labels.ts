@@ -10,8 +10,8 @@ export const timingLabel = (quality: TimingQuality, timing: number): string => {
 };
 
 /**
- * 畫面上方顯示的比賽階段；對打中和發球飛行中不顯示（回傳空字串）。
- * 只把 core 的狀態換成文字，不判斷規則。
+ * 球網上方顯示的比賽階段；對打中、發球飛行中、得分時不顯示（回傳空字串）。
+ * 得分和原因由 React 的記分板顯示（2.6）。只把 core 的狀態換成文字，不判斷規則。
  */
 export const phaseLabel = (phase: MatchPhase, score: Score): string => {
   const name = t.players;
@@ -27,7 +27,7 @@ export const phaseLabel = (phase: MatchPhase, score: Score): string => {
       const { outcome } = phase;
       if (outcome.type === 'let') return t.match.let;
       if (outcome.type === 'fault') return t.match.fault[outcome.reason];
-      return t.match.point(name[outcome.winner], t.match.reason[outcome.reason]);
+      return '';
     }
     case 'matchOver':
       return t.match.matchOver(name[phase.winner]);

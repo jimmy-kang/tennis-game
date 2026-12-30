@@ -48,7 +48,9 @@ export type PointReason =
   /** 掛網，球沒過去 */
   | 'net'
   /** 沒接到：球在自己這一邊落地兩次，或彈出去了 */
-  | 'doubleBounce';
+  | 'doubleBounce'
+  /** 發球進了，接發球者沒碰到球 */
+  | 'ace';
 
 /** 發球失誤的原因 */
 export type FaultReason = 'out' | 'net';
@@ -65,8 +67,11 @@ export type MatchPhase = Readonly<
   | { type: 'serveReady'; serveNumber: 1 | 2 }
   /** 發球飛行中，還沒落地 */
   | { type: 'serve'; serveNumber: 1 | 2; touchedNet: boolean }
-  /** 對打：bounces 是上一次擊球之後，球在對方場地落地的次數 */
-  | { type: 'rally'; bounces: number; touchedNet: boolean }
+  /**
+   * 對打：bounces 是上一次擊球之後，球在對方場地落地的次數；
+   * afterServe 是接發球者還沒碰到球（這時沒接到就是 Ace）
+   */
+  | { type: 'rally'; bounces: number; touchedNet: boolean; afterServe: boolean }
   /** 死球：停一下讓玩家看清楚，到 resumeFrame 再處理 outcome */
   | { type: 'dead'; outcome: DeadBallOutcome; serveNumber: 1 | 2; resumeFrame: number }
   | { type: 'matchOver'; winner: PlayerId }
@@ -231,7 +236,7 @@ const judgeServe = (
       }
       // 擦網後落在正確的發球區：重發；沒碰網：開始對打，球已經在接發球者這一邊落地一次
       if (touchedNet) return dead({ type: 'let' }, phase.serveNumber, rally.frame);
-      return { type: 'rally', bounces: 1, touchedNet: false };
+      return { type: 'rally', bounces: 1, touchedNet: false, afterServe: true };
     }
     if (e.type === 'ballGone') {
       return dead({ type: 'fault', reason: 'out' }, phase.serveNumber, rally.frame);
@@ -246,7 +251,7 @@ const judgeRally = (
   rally: RallyState,
   events: readonly RallyEvent[],
 ): MatchPhase => {
-  let { bounces, touchedNet } = phase;
+  let { bounces, touchedNet, afterServe } = phase;
   const hitter = rally.lastHitter;
   if (hitter === null || hitter === 'feeder') return phase;
   const hitterSide = rally.players[hitter].side;
@@ -254,10 +259,14 @@ const judgeRally = (
   const lose = (loser: PlayerId, reason: PointReason) =>
     dead({ type: 'point', winner: otherPlayer(loser), reason }, 1, rally.frame);
 
+  // 接發球者沒碰到發球就是 Ace，其他時候是沒接到
+  const notReturned = (): PointReason => (afterServe ? 'ace' : 'doubleBounce');
+
   for (const e of events) {
     if (e.type === 'hit') {
       bounces = 0;
       touchedNet = false;
+      afterServe = false;
     } else if (e.type === 'net') {
       touchedNet = true;
     } else if (e.type === 'bounce') {
@@ -270,16 +279,14 @@ const judgeRally = (
         bounces = 1;
       } else {
         // 在對方場地落地第二次：對方沒接到
-        return lose(playerOn(rally, targetSide), 'doubleBounce');
+        return lose(playerOn(rally, targetSide), notReturned());
       }
     } else if (e.type === 'ballGone') {
       // 還沒落地就飛走是出界；落地一次之後才飛走是對方沒接到
-      return bounces === 0
-        ? lose(hitter, 'out')
-        : lose(playerOn(rally, targetSide), 'doubleBounce');
+      return bounces === 0 ? lose(hitter, 'out') : lose(playerOn(rally, targetSide), notReturned());
     }
   }
-  return { type: 'rally', bounces, touchedNet };
+  return { type: 'rally', bounces, touchedNet, afterServe };
 };
 
 /** 死球時間結束：依結果計分，或準備下一次發球 */

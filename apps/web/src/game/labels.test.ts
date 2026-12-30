@@ -28,21 +28,16 @@ describe('比賽階段的文字', () => {
 
   it('發球和對打中不顯示', () => {
     expect(label({ type: 'serve', serveNumber: 1, touchedNet: false })).toBe('');
-    expect(label({ type: 'rally', bounces: 0, touchedNet: false })).toBe('');
+    expect(label({ type: 'rally', bounces: 0, touchedNet: false, afterServe: false })).toBe('');
   });
 
-  it('死球時顯示失誤、重發或誰得分和原因', () => {
+  it('死球時顯示失誤或重發；得分由記分板顯示，這裡不顯示', () => {
     const dead = (outcome: Extract<MatchPhase, { type: 'dead' }>['outcome']) =>
       label({ type: 'dead', outcome, serveNumber: 1, resumeFrame: 0 });
     expect(dead({ type: 'fault', reason: 'out' })).toBe(t.match.fault.out);
     expect(dead({ type: 'fault', reason: 'net' })).toBe(t.match.fault.net);
     expect(dead({ type: 'let' })).toBe(t.match.let);
-    expect(dead({ type: 'point', winner: 'p2', reason: 'doubleFault' })).toBe(
-      t.match.point(t.players.p2, t.match.reason.doubleFault),
-    );
-    expect(dead({ type: 'point', winner: 'p1', reason: 'doubleBounce' })).toBe(
-      t.match.point(t.players.p1, t.match.reason.doubleBounce),
-    );
+    expect(dead({ type: 'point', winner: 'p2', reason: 'doubleFault' })).toBe('');
   });
 
   it('比賽結束時顯示贏家', () => {
