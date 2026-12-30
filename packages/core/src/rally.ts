@@ -1,6 +1,6 @@
 // 對打：球員的移動和揮拍，每幀用指令更新一次
 //
-// 這裡只有「沒有規則的對打」：比賽流程和計分在 1.7、2.10 接上。
+// 這裡只有「沒有規則的對打」：規則、發球和計分在 match.ts（1.7），它把對打狀態包在裡面。
 // 開發用的發球機（feedBall）從對面送球過來，用來測試擊球手感。
 
 import { isRolling, type Ball } from './ball';
@@ -148,11 +148,15 @@ const isBallGone = (ball: Ball): boolean =>
   Math.abs(ball.pos.y) > BALL_AREA.y ||
   (isRolling(ball) && length2(vec2(ball.vel.x, ball.vel.y)) < STOPPED_SPEED);
 
-/** 前進一幀 */
+/**
+ * 前進一幀。
+ * allowHits 是 false 時球員還是可以揮拍，但碰不到球（例如發球還沒落地，接發球者不能打）。
+ */
 export const stepRally = (
   state: RallyState,
   commands: Readonly<Record<PlayerId, PlayerCommand>>,
   params: GameParams,
+  allowHits = true,
 ): RallyStepResult => {
   const events: RallyEvent[] = [];
   const frame = state.frame;
@@ -174,7 +178,7 @@ export const stepRally = (
   for (const id of PLAYER_IDS) {
     const player = players[id];
     const swing = player.swing;
-    if (!ball || !swing || swing.contacted) continue;
+    if (!allowHits || !ball || !swing || swing.contacted) continue;
     if (!canHit(player, ball, lastHitter) || !inContactZone(player, ball, params)) continue;
 
     const hit: HitEvent = {

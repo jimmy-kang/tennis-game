@@ -5,6 +5,7 @@ export * from './court';
 export * from './ball';
 export * from './hit';
 export { clamp } from './math';
+export * from './match';
 export * from './params';
 export * from './player';
 export * from './rally';

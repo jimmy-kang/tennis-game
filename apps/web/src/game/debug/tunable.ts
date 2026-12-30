@@ -17,7 +17,7 @@ export type TunableParams = Mutable<GameParams>;
 
 export type ParamGroup = keyof GameParams;
 
-export const PARAM_GROUPS: readonly ParamGroup[] = ['hit', 'swing', 'player', 'ball'];
+export const PARAM_GROUPS: readonly ParamGroup[] = ['hit', 'swing', 'serve', 'player', 'ball'];
 
 export type ParamRange = Readonly<{ min: number; max: number; step: number }>;
 
@@ -71,6 +71,15 @@ export const PARAM_RANGES: { readonly [G in ParamGroup]: Record<keyof GameParams
       contactBehind: range(0, 2, 0.05),
       maxHeight: range(1, 4, 0.05),
       moveFactor: range(0, 1, 0.05),
+    },
+    serve: {
+      contactHeight: range(1.5, 3.2, 0.05),
+      firstSpeed: range(15, 50, 0.5),
+      secondSpeed: range(10, 40, 0.5),
+      firstSpread: range(0, 3, 0.05),
+      secondSpread: range(0, 3, 0.05),
+      depth: range(3, 7, 0.1),
+      aimWidth: range(0, 2, 0.05),
     },
   };
 

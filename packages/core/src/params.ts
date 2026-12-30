@@ -87,11 +87,28 @@ export type SwingParams = Readonly<{
   moveFactor: number;
 }>;
 
+/** 發球：按一次擊球鍵就發球，左右方向鍵選外角、中間、內角 */
+export type ServeParams = Readonly<{
+  /** 擊球點的高度（m） */
+  contactHeight: number;
+  /** 一發、二發的球速（m/s） */
+  firstSpeed: number;
+  secondSpeed: number;
+  /** 一發、二發的落點隨機誤差（m）；一發快但誤差大，二發慢但比較穩 */
+  firstSpread: number;
+  secondSpread: number;
+  /** 瞄準的落點離球網的距離（m），發球線是 6.4 */
+  depth: number;
+  /** 往左右瞄準時，落點離發球區中央多遠（m） */
+  aimWidth: number;
+}>;
+
 export type GameParams = Readonly<{
   ball: BallParams;
   hit: HitParams;
   player: PlayerParams;
   swing: SwingParams;
+  serve: ServeParams;
 }>;
 
 export const DEFAULT_PARAMS: GameParams = {
@@ -140,5 +157,14 @@ export const DEFAULT_PARAMS: GameParams = {
     contactBehind: 1,
     maxHeight: 2.8,
     moveFactor: 0.4,
+  },
+  serve: {
+    contactHeight: 2.6,
+    firstSpeed: 34,
+    secondSpeed: 24,
+    firstSpread: 1.4,
+    secondSpread: 0.8,
+    depth: 5.2,
+    aimWidth: 1.4,
   },
 };
