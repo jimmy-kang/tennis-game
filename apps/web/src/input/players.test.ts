@@ -28,16 +28,16 @@ describe('兩位球員的輸入', () => {
     expect(p2.read()).toEqual({ move: { x: 0, y: 0 }, shot: null });
   });
 
-  it('雙人：WASD 和 J 給玩家 1，方向鍵和 / 給玩家 2', () => {
+  it('雙人：WASD 和 J 給玩家 1，方向鍵和空白鍵給玩家 2', () => {
     const { p1, p2 } = create('2p');
     press('KeyD');
     press('ArrowRight');
     press('KeyJ');
-    press('Numpad1');
+    press('Space');
     expect(p1.read()).toEqual({ move: { x: 1, y: 0 }, shot: 'flat' });
     expect(p2.read()).toEqual({ move: { x: 1, y: 0 }, shot: 'flat' });
     release('KeyD');
-    press('Slash');
+    press('Space');
     expect(p1.read()).toEqual({ move: { x: 0, y: 0 }, shot: null });
     expect(p2.read()).toEqual({ move: { x: 1, y: 0 }, shot: 'flat' });
   });

@@ -65,7 +65,7 @@ describe('鍵盤輸入', () => {
     const p1 = input(P1_LAYOUT);
     const p2 = input(P2_LAYOUT);
     press('ArrowRight');
-    press('Slash');
+    press('Space');
     expect(p1.read()).toEqual({ move: { x: 0, y: 0 }, shot: null });
     expect(p2.read()).toEqual({ move: { x: 1, y: 0 }, shot: 'flat' });
   });

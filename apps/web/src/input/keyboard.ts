@@ -31,13 +31,13 @@ export const P1_LAYOUT: KeyLayout = {
   flat: ['KeyJ'],
 };
 
-/** 同一台裝置雙人時的玩家 2：方向鍵移動，數字鍵盤 1 擊球；筆電沒有數字鍵盤時用 / */
+/** 同一台裝置雙人時的玩家 2：方向鍵移動，空白鍵擊球 */
 export const P2_LAYOUT: KeyLayout = {
   up: ['ArrowUp'],
   down: ['ArrowDown'],
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
-  flat: ['Numpad1', 'Slash'],
+  flat: ['Space'],
 };
 
 /** 正在輸入文字時（例如開發用的調參數面板），不當成遊戲操作 */
