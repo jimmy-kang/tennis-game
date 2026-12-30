@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // 用假的 mountGame 計算「現在有幾個遊戲」，不需要真的啟動 Phaser
 let activeGames = 0;
 let createdGames = 0;
+let lastMode: string | undefined;
 vi.mock('../game/mount', () => ({
-  mountGame: () => {
+  mountGame: (_parent: HTMLElement, mode: string) => {
+    lastMode = mode;
     activeGames += 1;
     createdGames += 1;
     return () => {
@@ -36,7 +38,7 @@ describe('GameCanvas', () => {
   it('StrictMode 下只建立一個遊戲', async () => {
     render(
       <StrictMode>
-        <GameCanvas />
+        <GameCanvas mode="solo" />
       </StrictMode>,
     );
     await flush();
@@ -47,7 +49,7 @@ describe('GameCanvas', () => {
   it('卸載後銷毀遊戲，再掛載也只有一個遊戲', async () => {
     const first = render(
       <StrictMode>
-        <GameCanvas />
+        <GameCanvas mode="solo" />
       </StrictMode>,
     );
     await flush();
@@ -56,7 +58,7 @@ describe('GameCanvas', () => {
 
     const second = render(
       <StrictMode>
-        <GameCanvas />
+        <GameCanvas mode="solo" />
       </StrictMode>,
     );
     await flush();
@@ -65,8 +67,15 @@ describe('GameCanvas', () => {
     expect(activeGames).toBe(0);
   });
 
+  it('把遊戲模式交給遊戲', async () => {
+    const view = render(<GameCanvas mode="2p" />);
+    await flush();
+    expect(lastMode).toBe('2p');
+    view.unmount();
+  });
+
   it('import() 完成前就卸載，不會建立遊戲', async () => {
-    const view = render(<GameCanvas />);
+    const view = render(<GameCanvas mode="solo" />);
     view.unmount();
     await flush();
     expect(createdGames).toBe(0);

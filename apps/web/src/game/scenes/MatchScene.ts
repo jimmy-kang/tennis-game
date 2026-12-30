@@ -24,8 +24,8 @@ import { drawBall, drawBounceMark, drawCourt, drawPlayer } from '../render';
 export type MatchSettings = {
   /** 場上沒有球時，發球機自動送球 */
   autoFeed: boolean;
-  /** 發球機送球給誰 */
-  feedTarget: PlayerId;
+  /** 發球機送球給誰；alternate 是兩位玩家輪流 */
+  feedTarget: PlayerId | 'alternate';
 };
 
 export type MatchSceneData = Readonly<{
@@ -52,6 +52,7 @@ export class MatchScene extends Scene {
   private state: RallyState = createRally();
   private accumulatorMs = 0;
   private noBallFrames = 0;
+  private lastFeedTarget: PlayerId = 'p2';
   private bounceMarks: BounceMark[] = [];
   private dynamic!: GameObjects.Graphics;
 
@@ -64,6 +65,7 @@ export class MatchScene extends Scene {
     this.state = createRally();
     this.accumulatorMs = 0;
     this.noBallFrames = AUTO_FEED_DELAY;
+    this.lastFeedTarget = 'p2';
     this.bounceMarks = [];
   }
 
@@ -84,7 +86,14 @@ export class MatchScene extends Scene {
     const { inputs, params, settings } = this.sceneData;
     const wantsFeed = this.sceneData.consumeFeedRequest();
     if (wantsFeed || (settings.autoFeed && this.noBallFrames >= AUTO_FEED_DELAY)) {
-      this.state = feedBall(this.state, settings.feedTarget, params).state;
+      const target =
+        settings.feedTarget === 'alternate'
+          ? this.lastFeedTarget === 'p1'
+            ? 'p2'
+            : 'p1'
+          : settings.feedTarget;
+      this.lastFeedTarget = target;
+      this.state = feedBall(this.state, target, params).state;
       this.noBallFrames = 0;
     }
 
