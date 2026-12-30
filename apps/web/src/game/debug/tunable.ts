@@ -33,6 +33,10 @@ export const PARAM_RANGES: { readonly [G in ParamGroup]: Record<keyof GameParams
       bounceFriction: range(0.3, 1, 0.01),
       minBounceSpeed: range(0, 3, 0.1),
       rollingFriction: range(0, 5, 0.1),
+      netCordBand: range(0, 0.2, 0.01),
+      netCordDamping: range(0, 1, 0.05),
+      netCordLift: range(0, 4, 0.1),
+      netDamping: range(0, 0.5, 0.01),
     },
     hit: {
       speed: range(10, 45, 0.5),

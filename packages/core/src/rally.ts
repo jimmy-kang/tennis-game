@@ -3,7 +3,8 @@
 // 這裡只有「沒有規則的對打」：比賽流程和計分在 1.7、2.10 接上。
 // 開發用的發球機（feedBall）從對面送球過來，用來測試擊球手感。
 
-import { isRolling, stepBall, type Ball } from './ball';
+import { isRolling, type Ball } from './ball';
+import { stepBallInCourt, type NetContact } from './collision';
 import type { PlayerCommand } from './command';
 import { COURT_HALF_LENGTH, forwardSign, opposite, type Side } from './court';
 import {
@@ -51,6 +52,7 @@ export type RallyEvent = Readonly<
   | { type: 'whiff'; playerId: PlayerId }
   | { type: 'feed'; target: PlayerId }
   | { type: 'bounce'; position: Vec2 }
+  | { type: 'net'; contact: NetContact }
   | { type: 'ballGone' }
 >;
 
@@ -163,8 +165,9 @@ export const stepRally = (
   let { ball, rng, lastHitter } = state;
 
   if (ball) {
-    const r = stepBall(ball, DT, params.ball);
+    const r = stepBallInCourt(ball, DT, params.ball);
     ball = r.ball;
+    if (r.net) events.push({ type: 'net', contact: r.net });
     if (r.bounce) events.push({ type: 'bounce', position: r.bounce });
   }
 

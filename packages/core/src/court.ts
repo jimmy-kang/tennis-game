@@ -18,6 +18,10 @@ export const COURT_HALF_LENGTH = COURT_LENGTH / 2;
 export const SERVICE_LINE_DISTANCE = 6.4;
 /** 球網中央的高度 */
 export const NET_HEIGHT_CENTER = 0.914;
+/** 單打支柱處的球網高度 */
+export const NET_HEIGHT_POST = 1.07;
+/** 單打支柱離中線的距離（在單打邊線外 0.914m）；比這更外面沒有球網，球可以繞過去 */
+export const NET_POST_X = COURT_HALF_WIDTH + 0.914;
 
 /** 場地的哪一邊：近端（y < 0）或遠端（y > 0） */
 export type Side = 'near' | 'far';
@@ -56,6 +60,16 @@ export const serviceBox = (side: Side, court: ServiceCourt): Rect => {
   const [minX, maxX] = positiveX ? [0, COURT_HALF_WIDTH] : [-COURT_HALF_WIDTH, 0];
   const [minY, maxY] = side === 'near' ? [-SERVICE_LINE_DISTANCE, 0] : [0, SERVICE_LINE_DISTANCE];
   return { minX, maxX, minY, maxY };
+};
+
+/**
+ * 左右位置 x 的球網高度：中央最低，往兩邊的支柱線性升高。
+ * 支柱外面沒有球網，回傳 0。
+ */
+export const netHeightAt = (x: number): number => {
+  const ax = Math.abs(x);
+  if (ax > NET_POST_X) return 0;
+  return NET_HEIGHT_CENTER + ((NET_HEIGHT_POST - NET_HEIGHT_CENTER) * ax) / NET_POST_X;
 };
 
 /** p 是否在範圍內，壓線算界內 */

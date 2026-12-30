@@ -186,6 +186,25 @@ describe('對打：發球機和擊球', () => {
     expect(s.ball).toBeNull();
   });
 
+  it('球打到網子時發出 net 事件，球不會穿過去', () => {
+    const start: RallyState = {
+      ...createRally(1),
+      ball: { pos: { x: 0, y: -3, z: 0.6 }, vel: { x: 0, y: 15, z: 0 } },
+      lastHitter: 'p1',
+    };
+    let s = start;
+    const events: RallyEvent[] = [];
+    let crossed = false;
+    for (let i = 0; i < 300 && s.ball; i += 1) {
+      const r = stepRally(s, { p1: IDLE_COMMAND, p2: IDLE_COMMAND }, params);
+      s = r.state;
+      events.push(...r.events);
+      if (s.ball && s.ball.pos.y > 0) crossed = true;
+    }
+    expect(events).toContainEqual({ type: 'net', contact: 'net' });
+    expect(crossed).toBe(false);
+  });
+
   it('同樣的 seed 和輸入，結果完全相同', () => {
     const a = play(setup(7), 40);
     const b = play(setup(7), 40);

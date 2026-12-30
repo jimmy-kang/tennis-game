@@ -5,10 +5,13 @@ import {
   COURT_LENGTH,
   COURT_WIDTH,
   NET_HEIGHT_CENTER,
+  NET_HEIGHT_POST,
+  NET_POST_X,
   SERVICE_LINE_DISTANCE,
   forwardSign,
   halfCourt,
   isInside,
+  netHeightAt,
   opposite,
   serviceBox,
   sideOf,
@@ -108,5 +111,20 @@ describe('發球區', () => {
         expect(box.maxY - box.minY).toBeCloseTo(SERVICE_LINE_DISTANCE);
       }
     }
+  });
+});
+
+describe('球網高度', () => {
+  it('中央 0.914m，單打支柱 1.07m，左右對稱', () => {
+    expect(netHeightAt(0)).toBe(NET_HEIGHT_CENTER);
+    expect(netHeightAt(NET_POST_X)).toBeCloseTo(NET_HEIGHT_POST);
+    expect(netHeightAt(-2)).toBe(netHeightAt(2));
+    expect(netHeightAt(2)).toBeGreaterThan(NET_HEIGHT_CENTER);
+    expect(netHeightAt(2)).toBeLessThan(NET_HEIGHT_POST);
+  });
+
+  it('支柱在單打邊線外 0.914m，外面沒有球網', () => {
+    expect(NET_POST_X).toBeCloseTo(COURT_HALF_WIDTH + 0.914);
+    expect(netHeightAt(NET_POST_X + 0.01)).toBe(0);
   });
 });

@@ -4,7 +4,7 @@
 // 線上對戰時傳送的就是 HitEvent。MVP 先只做平擊，其他球種在 1.11 加入。
 
 import { stepBall, type Ball } from './ball';
-import { NET_HEIGHT_CENTER, forwardSign, sideOf } from './court';
+import { forwardSign, netHeightAt, sideOf } from './court';
 import { clamp } from './math';
 import type { BallParams, GameParams, HitParams } from './params';
 import { nextRandom, type RngState } from './random';
@@ -62,12 +62,12 @@ export const landingPoint = (ball: Ball, params: BallParams): Vec2 | undefined =
 };
 
 /**
- * 球飛過球網（y = 0）時比球網高多少（m）。
+ * 球飛過球網（y = 0）時比那個位置的球網高多少（m）。
  * 負的代表掛網；在過網前就落地回傳 -Infinity。
  */
 export const netClearance = (ball: Ball, params: BallParams): number => {
   const startSide = Math.sign(ball.pos.y);
-  if (startSide === 0) return ball.pos.z - NET_HEIGHT_CENTER;
+  if (startSide === 0) return ball.pos.z - netHeightAt(ball.pos.x);
   let b = ball;
   for (let i = 0; i < MAX_FLIGHT_FRAMES; i += 1) {
     const r = stepBall(b, DT, params);
@@ -75,7 +75,8 @@ export const netClearance = (ball: Ball, params: BallParams): number => {
     if (Math.sign(r.ball.pos.y) !== startSide) {
       // 內插出 y = 0 時的高度
       const t = b.pos.y / (b.pos.y - r.ball.pos.y);
-      return b.pos.z + (r.ball.pos.z - b.pos.z) * t - NET_HEIGHT_CENTER;
+      const x = b.pos.x + (r.ball.pos.x - b.pos.x) * t;
+      return b.pos.z + (r.ball.pos.z - b.pos.z) * t - netHeightAt(x);
     }
     b = r.ball;
   }

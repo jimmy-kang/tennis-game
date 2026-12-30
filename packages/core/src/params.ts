@@ -15,6 +15,14 @@ export type BallParams = Readonly<{
   minBounceSpeed: number;
   /** 在地上滾時每秒損失的速度比例 */
   rollingFriction: number;
+  /** 過網時比球網高不到這個高度（m），算擦網：球還是過去，但會變慢、往上彈 */
+  netCordBand: number;
+  /** 擦網後水平速度保留的比例 */
+  netCordDamping: number;
+  /** 擦網時往上彈的速度（m/s） */
+  netCordLift: number;
+  /** 掛網後球往回彈的速度比例 */
+  netDamping: number;
 }>;
 
 /** 擊球，見 docs/spec/gameplay.md 的擊球 */
@@ -94,6 +102,10 @@ export const DEFAULT_PARAMS: GameParams = {
     bounceFriction: 0.75,
     minBounceSpeed: 0.8,
     rollingFriction: 1.5,
+    netCordBand: 0.04,
+    netCordDamping: 0.5,
+    netCordLift: 1.2,
+    netDamping: 0.1,
   },
   hit: {
     speed: 26,
