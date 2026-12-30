@@ -97,3 +97,15 @@ export const drawPlayer = (
   g.fillStyle(color);
   g.fillCircle(c.x, c.y, metersToPixels(PLAYER_RADIUS));
 };
+
+/** 畫出落點標記，越舊越淡；age 是 0（剛落地）到 1（消失） */
+export const drawBounceMark = (
+  g: GameObjects.Graphics,
+  x: number,
+  y: number,
+  age: number,
+): void => {
+  const p = groundToScreen(x, y);
+  g.lineStyle(2, COLORS.line, 0.8 * (1 - age));
+  g.strokeEllipse(p.x, p.y, 14 + 10 * age, 8 + 6 * age);
+};

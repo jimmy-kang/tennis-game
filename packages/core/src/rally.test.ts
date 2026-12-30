@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { IDLE_COMMAND, type PlayerCommand } from './command';
+import { halfCourt, isInside } from './court';
 import { DEFAULT_PARAMS } from './params';
-import { aimFromMove, createRally, stepRally, swingProgress, type RallyState } from './rally';
-import { vec2 } from './vector';
+import {
+  aimFromMove,
+  createRally,
+  feedBall,
+  stepRally,
+  swingProgress,
+  type RallyEvent,
+  type RallyState,
+} from './rally';
+import { vec2, type Vec2 } from './vector';
 
 const params = DEFAULT_PARAMS;
 
@@ -65,5 +74,121 @@ describe('對打：球員和揮拍', () => {
     expect(aimFromMove(vec2(1, 1), 'near')).toEqual({ x: 1, depth: 1 });
     expect(aimFromMove(vec2(1, -1), 'far')).toEqual({ x: 1, depth: 1 });
     expect(aimFromMove(vec2(0, -1), 'near')).toEqual({ x: 0, depth: -1 });
+  });
+});
+
+describe('對打：發球機和擊球', () => {
+  const swingCmd: PlayerCommand = { move: vec2(0, 0), shot: 'flat' };
+
+  /** 找出發球機的球飛到近端底線附近時的位置，讓球員站在那裡等 */
+  const setup = (seed: number) => {
+    const fed = feedBall(createRally(seed), 'p1', params).state;
+    let ball = fed.ball;
+    let s: RallyState = fed;
+    while (ball && ball.pos.y > -11.5) {
+      s = stepRally(s, { p1: IDLE_COMMAND, p2: IDLE_COMMAND }, params).state;
+      ball = s.ball;
+    }
+    if (!ball) throw new Error('球不見了');
+    const p1 = { ...fed.players.p1, pos: vec2(ball.pos.x, -12.2) };
+    return { ...fed, players: { ...fed.players, p1 } };
+  };
+
+  /** 發球機送球後第 pressAt 幀按擊球鍵，回傳擊球事件和之後的落點 */
+  const play = (start: RallyState, pressAt: number) => {
+    let s = start;
+    let hit: Extract<RallyEvent, { type: 'hit' }> | undefined;
+    let whiff = false;
+    let landing: Vec2 | undefined;
+    for (let i = 0; i < 400 && s.ball; i += 1) {
+      const r = stepRally(
+        s,
+        { p1: i === pressAt ? swingCmd : IDLE_COMMAND, p2: IDLE_COMMAND },
+        params,
+      );
+      s = r.state;
+      for (const e of r.events) {
+        if (e.type === 'hit') hit = e;
+        if (e.type === 'whiff') whiff = true;
+        if (e.type === 'bounce' && hit && !landing) landing = e.position;
+      }
+    }
+    return { hit, whiff, landing };
+  };
+
+  it('發球機把球送到指定球員的那一邊', () => {
+    const r = feedBall(createRally(3), 'p1', params);
+    expect(r.events).toEqual([{ type: 'feed', target: 'p1' }]);
+    expect(r.state.ball?.pos.y).toBeGreaterThan(0);
+    expect(r.state.ball?.vel.y).toBeLessThan(0);
+    expect(r.state.lastHitter).toBe('feeder');
+  });
+
+  it('用發球機送球，抓對時機可以打出完美擊球，落在對方場地', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const start = setup(seed);
+      const results = Array.from({ length: 150 }, (_, i) => play(start, i));
+      const perfect = results.find((r) => r.hit?.quality === 'perfect');
+      expect(perfect, `seed ${seed}`).toBeDefined();
+      expect(perfect?.landing && isInside(perfect.landing, halfCourt('far'))).toBe(true);
+    }
+  });
+
+  it('太早按會揮空', () => {
+    const start = setup(1);
+    expect(play(start, 0).whiff).toBe(true);
+    expect(play(start, 0).hit).toBeUndefined();
+  });
+
+  it('場上沒有球時揮拍不算揮空', () => {
+    let s = createRally(1);
+    const events: RallyEvent[] = [];
+    for (let i = 0; i < 60; i += 1) {
+      const r = stepRally(s, { p1: i === 0 ? swingCmd : IDLE_COMMAND, p2: IDLE_COMMAND }, params);
+      s = r.state;
+      events.push(...r.events);
+    }
+    expect(events.some((e) => e.type === 'swing')).toBe(true);
+    expect(events.some((e) => e.type === 'whiff')).toBe(false);
+  });
+
+  it('球不是飛向自己時揮拍不算揮空', () => {
+    let s = feedBall(createRally(1), 'p1', params).state;
+    let whiff = false;
+    for (let i = 0; i < 60; i += 1) {
+      const r = stepRally(s, { p1: IDLE_COMMAND, p2: i === 0 ? swingCmd : IDLE_COMMAND }, params);
+      s = r.state;
+      whiff ||= r.events.some((e) => e.type === 'whiff');
+    }
+    expect(whiff).toBe(false);
+  });
+
+  it('同一顆球只能打一次：一直按擊球鍵，也只會碰到球一次', () => {
+    let s = setup(2);
+    let hits = 0;
+    for (let i = 0; i < 400 && s.ball; i += 1) {
+      const r = stepRally(s, { p1: swingCmd, p2: IDLE_COMMAND }, params);
+      s = r.state;
+      hits += r.events.filter((e) => e.type === 'hit').length;
+    }
+    expect(hits).toBe(1);
+  });
+
+  it('球飛出場外很遠或停下來後會從場上移除', () => {
+    let s = feedBall(createRally(4), 'p1', params).state;
+    let gone = false;
+    for (let i = 0; i < 60 * 30 && !gone; i += 1) {
+      const r = stepRally(s, { p1: IDLE_COMMAND, p2: IDLE_COMMAND }, params);
+      s = r.state;
+      gone = r.events.some((e) => e.type === 'ballGone');
+    }
+    expect(gone).toBe(true);
+    expect(s.ball).toBeNull();
+  });
+
+  it('同樣的 seed 和輸入，結果完全相同', () => {
+    const a = play(setup(7), 40);
+    const b = play(setup(7), 40);
+    expect(a).toEqual(b);
   });
 });

@@ -23,3 +23,11 @@
   border-radius: var(--space-s);
   font-size: var(--font-size-title);
 }
+
+.hint {
+  display: inline-block;
+  margin: 0 0 0 var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  background: var(--color-overlay-bg);
+  border-radius: var(--space-s);
+}

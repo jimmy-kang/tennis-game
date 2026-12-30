@@ -8,6 +8,7 @@ export const App = () => {
       <GameCanvas />
       <header className={styles.overlay}>
         <h1 className={styles.title}>{t.appTitle}</h1>
+        <p className={styles.hint}>{t.controlsHint}</p>
       </header>
     </div>
   );

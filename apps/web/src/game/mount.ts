@@ -1,10 +1,10 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { DEFAULT_PARAMS } from '@tennis/core';
 import { createIdleInput } from '../input/InputSource';
-import { SOLO_LAYOUT, createKeyboardInput } from '../input/keyboard';
+import { SOLO_LAYOUT, createKeyTracker, createKeyboardInput } from '../input/keyboard';
 import { COLORS } from './colors';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
-import { MatchScene, type MatchSceneData } from './scenes/MatchScene';
+import { MatchScene, type MatchSceneData, type MatchSettings } from './scenes/MatchScene';
 
 /**
  * 在 parent 裡建立 Phaser 遊戲，回傳銷毀函式。
@@ -15,6 +15,10 @@ export const mountGame = (parent: HTMLElement): (() => void) => {
     p1: createKeyboardInput(window, SOLO_LAYOUT),
     p2: createIdleInput(),
   };
+  // 開發用的發球機：按 R 從對面送一顆球過來
+  const feedKey = ['KeyR'];
+  const devKeys = createKeyTracker(window, feedKey);
+  const settings: MatchSettings = { autoFeed: true, feedTarget: 'p1' };
 
   const game = new Game({
     type: AUTO,
@@ -27,12 +31,18 @@ export const mountGame = (parent: HTMLElement): (() => void) => {
       autoCenter: Scale.CENTER_BOTH,
     },
   });
-  const data: MatchSceneData = { inputs, params: DEFAULT_PARAMS };
+  const data: MatchSceneData = {
+    inputs,
+    params: DEFAULT_PARAMS,
+    settings,
+    consumeFeedRequest: () => devKeys.consumePress(feedKey),
+  };
   game.scene.add('MatchScene', MatchScene, true, data);
 
   return () => {
     inputs.p1.destroy();
     inputs.p2.destroy();
+    devKeys.destroy();
     game.destroy(true);
   };
 };
