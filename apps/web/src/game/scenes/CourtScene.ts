@@ -37,8 +37,16 @@ export abstract class CourtScene extends Scene {
   /** 前進一幀 */
   protected abstract tick(): void;
 
+  /** 每次畫面更新、推進 core 之前呼叫，例如處理 React 送來的指令 */
+  protected beforeTick(): void {}
+
   /** 每次畫面更新、畫完之後呼叫 */
   protected afterDraw(): void {}
+
+  /** 是否推進 core；暫停或還沒開始時是 false，畫面停在原地 */
+  protected isRunning(): boolean {
+    return true;
+  }
 
   protected resetView(params: GameParams): void {
     this.params = params;
@@ -52,6 +60,14 @@ export abstract class CourtScene extends Scene {
   }
 
   override update(_time: number, delta: number): void {
+    this.beforeTick();
+    if (!this.isRunning()) {
+      // 暫停時不累積時間，繼續時才不會一次補跑好幾幀
+      this.accumulatorMs = 0;
+      this.draw();
+      this.afterDraw();
+      return;
+    }
     const step = advanceFixedStep(this.accumulatorMs, delta);
     this.accumulatorMs = step.accumulatorMs;
     for (let i = 0; i < step.steps; i += 1) {

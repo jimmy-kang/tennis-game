@@ -1,0 +1,11 @@
+.notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: var(--space-m) calc(var(--space-m) * 2);
+  background: var(--color-overlay-bg);
+  border-radius: var(--space-s);
+  font-size: var(--font-size-title);
+  pointer-events: none;
+}

@@ -2,9 +2,12 @@
 export const zhTW = {
   appTitle: '網球',
   controlsHint: {
-    solo: 'WASD／方向鍵 移動 · J 擊球和發球（同時按方向鍵控制落點）· 網址加上 ?mode=2p 可以兩人對打',
-    '2p': '玩家 1：WASD 移動、J 擊球和發球 · 玩家 2：方向鍵移動、/ 擊球和發球',
+    solo: 'WASD／方向鍵 移動 · J 擊球和發球（同時按方向鍵控制落點）· Esc 暫停 · 網址加上 ?mode=2p 可以兩人對打',
+    '2p': '玩家 1：WASD 移動、J 擊球和發球 · 玩家 2：方向鍵移動、/ 擊球和發球 · Esc 暫停',
     practice: '練習：WASD／方向鍵 移動 · J 擊球 · R 發球機',
+  },
+  pause: {
+    notice: '暫停中 · 按 Esc 繼續',
   },
   players: {
     p1: '玩家 1',

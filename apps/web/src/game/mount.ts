@@ -4,6 +4,7 @@ import { createKeyTracker } from '../input/keyboard';
 import type { PlayMode } from '../input/mode';
 import { createPlayerInputs } from '../input/players';
 import { createServeOnlyInput } from '../input/serveOnly';
+import { matchStore } from '../store/match';
 import { COLORS } from './colors';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
 import type { DebugPane } from './debug/pane';
@@ -19,7 +20,7 @@ import {
  * 在 parent 裡建立 Phaser 遊戲，回傳銷毀函式。
  * 這是 React 唯一能載入的 game 檔案（由 GameCanvas 用 import() 延遲載入）。
  *
- * - 單人、雙人：比賽（MatchScene），規則和計分都由 core 決定
+ * - 單人、雙人：比賽（MatchScene），規則和計分都由 core 決定；React 透過 store 下「開始比賽」才開始
  * - 練習：開發用的發球機（PracticeScene），只在開發模式有
  */
 export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => void) => {
@@ -64,8 +65,9 @@ export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => 
     const data: MatchSceneData = {
       inputs,
       params,
+      store: matchStore,
       // 每場比賽用不同的 seed；core 不能用 Math.random，所以在這裡產生
-      seed: Math.floor(Math.random() * 2 ** 31),
+      createSeed: () => Math.floor(Math.random() * 2 ** 31),
       onTick: (match) => {
         latestMatch = match;
       },
