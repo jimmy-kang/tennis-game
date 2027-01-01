@@ -6,7 +6,7 @@ import { P1_LAYOUT, P2_LAYOUT, SOLO_LAYOUT, createKeyboardInput } from './keyboa
 import type { PlayMode } from './mode';
 
 /**
- * 單人和練習：玩家 1 可以用 WASD 或方向鍵，玩家 2 由 opponent 控制（沒有就不動；AI 在 2.5 加入）。
+ * 單人和練習：玩家 1 可以用 WASD 或方向鍵，玩家 2 由 opponent 控制（單人是電腦 AI，練習時不動）。
  * 雙人：玩家 1 用 WASD 和 J，玩家 2 用方向鍵和 /。
  */
 export const createPlayerInputs = (

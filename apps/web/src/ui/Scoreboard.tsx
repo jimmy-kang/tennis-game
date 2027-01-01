@@ -1,6 +1,6 @@
 import { PLAYER_IDS } from '@tennis/core';
 import { useEffect, useState } from 'react';
-import { t } from '../i18n';
+import { t, type PlayerNames } from '../i18n';
 import { matchStore, type MatchNotice, type MatchStore } from '../store/match';
 import { useMatchStore } from '../store/useMatchStore';
 import styles from './Scoreboard.module.css';
@@ -9,23 +9,23 @@ import { isDeuce, pointText, setsWon } from './scoreboardText';
 /** 得分原因顯示多久（毫秒） */
 export const NOTICE_MS = 2000;
 
-type Props = Readonly<{ store?: MatchStore }>;
+type Props = Readonly<{ names?: PlayerNames; store?: MatchStore }>;
 
 /** 得分的文字：誰得分、為什麼；其他事件不顯示 */
-const noticeText = (notice: MatchNotice | null): string | null => {
+const noticeText = (notice: MatchNotice | null, names: PlayerNames): string | null => {
   if (!notice) return null;
   const { event } = notice;
   if (event.type === 'pointWon') {
-    return t.match.point(t.players[event.winner], t.match.reason[event.reason]);
+    return t.match.point(names[event.winner], t.match.reason[event.reason]);
   }
-  return t.match.matchOver(t.players[event.winner]);
+  return t.match.matchOver(names[event.winner]);
 };
 
 /**
  * 記分板：從 store 讀比分，顯示盤、局、分和發球方；得分時顯示原因。
  * 只在比分或事件改變時重新渲染，不跟著每一幀更新。
  */
-export const Scoreboard = ({ store = matchStore }: Props) => {
+export const Scoreboard = ({ names = t.players, store = matchStore }: Props) => {
   const score = useMatchStore((s) => s.score, store);
   const notice = useMatchStore((s) => s.lastNotice, store);
   const over = useMatchStore((s) => s.status === 'over', store);
@@ -42,7 +42,7 @@ export const Scoreboard = ({ store = matchStore }: Props) => {
   if (!score) return null;
   const visible =
     notice !== null && notice.id !== hiddenId && (notice.event.type === 'pointWon' || over);
-  const message = visible ? noticeText(notice) : null;
+  const message = visible ? noticeText(notice, names) : null;
 
   return (
     <section className={styles.board} aria-label={t.scoreboard.label}>
@@ -63,7 +63,7 @@ export const Scoreboard = ({ store = matchStore }: Props) => {
                   className={score.server === id ? styles.serving : styles.notServing}
                   aria-label={score.server === id ? t.scoreboard.server : undefined}
                 />
-                {t.players[id]}
+                {names[id]}
               </th>
               <td>{setsWon(score, id)}</td>
               <td>{score.games[id]}</td>

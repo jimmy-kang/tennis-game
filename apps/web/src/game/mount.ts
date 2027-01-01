@@ -3,7 +3,8 @@ import type { MatchState } from '@tennis/core';
 import { createKeyTracker } from '../input/keyboard';
 import type { PlayMode } from '../input/mode';
 import { createPlayerInputs } from '../input/players';
-import { createServeOnlyInput } from '../input/serveOnly';
+import { createAiInput } from '../input/ai';
+import { playerNames } from '../i18n';
 import { matchStore } from '../store/match';
 import { COLORS } from './colors';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
@@ -24,9 +25,14 @@ import {
  * - 練習：開發用的發球機（PracticeScene），只在開發模式有
  */
 export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => void) => {
-  // 單人時電腦還不會打（2.5），先用只會發球的暫時輸入，比賽才不會卡住
+  // 參數是可以修改的副本：開發模式的 Tweakpane 直接改這個物件，遊戲下一幀就會用新的值
+  const params = createTunableParams();
+  // 單人時玩家 2 是電腦 AI，每一幀讀最新的比賽狀態
   let latestMatch: MatchState | undefined;
-  const opponent = mode === 'solo' ? createServeOnlyInput('p2', () => latestMatch) : undefined;
+  const opponent =
+    mode === 'solo'
+      ? createAiInput('p2', () => latestMatch, params, Math.floor(Math.random() * 2 ** 31))
+      : undefined;
   const inputs = createPlayerInputs(window, mode, opponent);
   const cleanups: (() => void)[] = [inputs.p1.destroy, inputs.p2.destroy];
 
@@ -41,8 +47,6 @@ export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => 
       autoCenter: Scale.CENTER_BOTH,
     },
   });
-  // 參數是可以修改的副本：開發模式的 Tweakpane 直接改這個物件，遊戲下一幀就會用新的值
-  const params = createTunableParams();
   let settings: PracticeSettings | undefined;
   let debugPane: DebugPane | undefined;
   let destroyed = false;
@@ -68,6 +72,7 @@ export const mountGame = (parent: HTMLElement, mode: PlayMode = 'solo'): (() => 
       store: matchStore,
       // 每場比賽用不同的 seed；core 不能用 Math.random，所以在這裡產生
       createSeed: () => Math.floor(Math.random() * 2 ** 31),
+      names: playerNames(mode),
       onTick: (match) => {
         latestMatch = match;
       },

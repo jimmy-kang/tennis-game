@@ -103,12 +103,37 @@ export type ServeParams = Readonly<{
   aimWidth: number;
 }>;
 
+/** 電腦 AI（MVP 只有簡單難度，普通和困難在 2.12 加入） */
+export type AiParams = Readonly<{
+  /** 對方擊球後多久才開始反應（幀），再加上 0 到 reactionJitter 的隨機延遲 */
+  reactionFrames: number;
+  reactionJitter: number;
+  /** 揮拍時機的隨機誤差（幀）；超過 hit.goodWindow 就是太早或太晚，容易出界或掛網 */
+  timingJitter: number;
+  /** 球彈起後，降到多高時擊球（m） */
+  contactHeight: number;
+  /** 擊球時站在球的哪裡：左右差多少、後面多少（m） */
+  sideOffset: number;
+  frontOffset: number;
+  /** 瞄準深球的機率，其他時候打中間深度 */
+  deepRate: number;
+  /** 進入發球準備後等多久才發球（幀） */
+  serveDelay: number;
+  /** 沒有球要接時，站在底線後面多遠（m） */
+  homeBehind: number;
+  /** 離目標位置多近就停下來（m） */
+  deadzone: number;
+  /** 移動速度是球員最高速度的幾倍；簡單難度跑得比較慢，大角度的球會追不到 */
+  speedFactor: number;
+}>;
+
 export type GameParams = Readonly<{
   ball: BallParams;
   hit: HitParams;
   player: PlayerParams;
   swing: SwingParams;
   serve: ServeParams;
+  ai: AiParams;
 }>;
 
 export const DEFAULT_PARAMS: GameParams = {
@@ -166,5 +191,18 @@ export const DEFAULT_PARAMS: GameParams = {
     secondSpread: 0.8,
     depth: 5.2,
     aimWidth: 1.4,
+  },
+  ai: {
+    reactionFrames: 12,
+    reactionJitter: 12,
+    timingJitter: 5.5,
+    contactHeight: 1.1,
+    sideOffset: 0.5,
+    frontOffset: 0.2,
+    deepRate: 0.5,
+    serveDelay: 50,
+    homeBehind: 0.8,
+    deadzone: 0.15,
+    speedFactor: 0.8,
   },
 };

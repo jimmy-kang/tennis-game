@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { awardPoint, createScore, type PlayerId, type Score } from '@tennis/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { t } from '../i18n';
+import { playerNames, t } from '../i18n';
 import { createMatchStore } from '../store/match';
 import { NOTICE_MS, Scoreboard } from './Scoreboard';
 
@@ -110,5 +110,16 @@ describe('記分板', () => {
 
     sync(createScore());
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('單人時玩家 2 顯示成電腦', () => {
+    const store = createMatchStore();
+    render(<Scoreboard names={playerNames('solo')} store={store} />);
+    act(() => store.getState().sync({ status: 'playing', score: createScore() }));
+    expect(row('p2').getByText(t.players.computer)).toBeTruthy();
+    act(() => store.getState().notify({ type: 'pointWon', winner: 'p2', reason: 'out' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      t.match.point(t.players.computer, t.match.reason.out),
+    );
   });
 });

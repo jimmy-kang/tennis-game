@@ -9,7 +9,7 @@ import {
   type PlayerId,
   type RallyState,
 } from '@tennis/core';
-import { t } from '../../i18n';
+import { t, type PlayerNames } from '../../i18n';
 import type { InputSource } from '../../input/InputSource';
 import type { MatchCommand, MatchStatus, MatchStore } from '../../store/match';
 import { FONT_FAMILY, GAME_WIDTH } from '../constants';
@@ -24,6 +24,8 @@ export type MatchSceneData = Readonly<{
   store: MatchStore;
   /** 每場比賽的亂數 seed；同樣的 seed 和輸入會打出同樣的比賽 */
   createSeed: () => number;
+  /** 畫面上的球員名稱 */
+  names: PlayerNames;
   /** 每一幀推進 core 之後呼叫，例如暫時的發球輸入要讀比賽狀態 */
   onTick?: (state: MatchState) => void;
   /** 每次畫面更新後呼叫，例如開發模式的面板顯示 core 的狀態 */
@@ -158,7 +160,10 @@ export class MatchScene extends CourtScene {
   }
 
   protected override afterDraw(): void {
-    const text = this.status === 'idle' ? '' : phaseLabel(this.match.phase, this.match.score);
+    const text =
+      this.status === 'idle'
+        ? ''
+        : phaseLabel(this.match.phase, this.match.score, this.sceneData.names);
     if (this.banner.text !== text) this.banner.setText(text);
     this.sceneData.onFrame?.(this.match);
   }

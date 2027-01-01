@@ -1,5 +1,5 @@
 import type { MatchPhase, Score, TimingQuality } from '@tennis/core';
-import { t } from '../i18n';
+import { t, type PlayerNames } from '../i18n';
 
 /** 擊球時機的提示文字；timing 正的是太早，負的是太晚 */
 export const timingLabel = (quality: TimingQuality, timing: number): string => {
@@ -13,8 +13,11 @@ export const timingLabel = (quality: TimingQuality, timing: number): string => {
  * 球網上方顯示的比賽階段；對打中、發球飛行中、得分時不顯示（回傳空字串）。
  * 得分和原因由 React 的記分板顯示（2.6）。只把 core 的狀態換成文字，不判斷規則。
  */
-export const phaseLabel = (phase: MatchPhase, score: Score): string => {
-  const name = t.players;
+export const phaseLabel = (
+  phase: MatchPhase,
+  score: Score,
+  name: PlayerNames = t.players,
+): string => {
   switch (phase.type) {
     case 'serveReady':
       return phase.serveNumber === 1

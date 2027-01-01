@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { playerNames, t } from '../i18n';
 import { parsePlayMode } from '../input/mode';
 import styles from './App.module.css';
 import { GameCanvas } from './GameCanvas';
@@ -21,7 +21,7 @@ export const App = () => {
         <p className={styles.hint}>{t.controlsHint[mode]}</p>
         {mode !== 'practice' && (
           <div>
-            <Scoreboard />
+            <Scoreboard names={playerNames(mode)} />
           </div>
         )}
       </header>
