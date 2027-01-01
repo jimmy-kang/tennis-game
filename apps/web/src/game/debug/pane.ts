@@ -10,6 +10,7 @@ import {
   PARAM_GROUPS,
   PARAM_RANGES,
   createDebugStats,
+  describeChangedParams,
   resetParams,
   updateDebugStats,
   type TunableParams,
@@ -61,6 +62,13 @@ export const createDebugPane = (
     const ranges: Record<string, { min: number; max: number; step: number }> = PARAM_RANGES[group];
     for (const key of Object.keys(values)) folder.addBinding(values, key, ranges[key]);
   }
+
+  // 把調過的參數複製到剪貼簿，試玩時調到順手的數值可以貼回 params.ts
+  pane.addButton({ title: 'copy changed params' }).on('click', () => {
+    const text = describeChangedParams(params) || '(no changes)';
+    console.info(text);
+    void navigator.clipboard?.writeText(text).catch(() => {});
+  });
 
   pane.addButton({ title: 'reset params' }).on('click', () => {
     resetParams(params);

@@ -5,6 +5,7 @@ import {
   PARAM_RANGES,
   createDebugStats,
   createTunableParams,
+  describeChangedParams,
   resetParams,
   updateDebugStats,
 } from './tunable';
@@ -59,5 +60,15 @@ describe('調參數', () => {
     updateDebugStats(stats, match.rally, 60, match);
     expect(stats.phase).toBe('serveReady(1)');
     expect(stats.score).toBe('0-0 · games 0-0 · p1 serves');
+  });
+
+  it('列出和預設值不同的參數，方便貼回 params.ts', () => {
+    const params = createTunableParams();
+    expect(describeChangedParams(params)).toBe('');
+    params.hit.speed = 28;
+    params.ai.timingJitter = 4.5;
+    expect(describeChangedParams(params)).toBe(
+      `hit.speed: ${DEFAULT_PARAMS.hit.speed} → 28\nai.timingJitter: ${DEFAULT_PARAMS.ai.timingJitter} → 4.5`,
+    );
   });
 });

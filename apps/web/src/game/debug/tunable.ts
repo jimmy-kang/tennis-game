@@ -112,6 +112,25 @@ export const resetParams = (target: TunableParams): void => {
   for (const group of PARAM_GROUPS) Object.assign(target[group], DEFAULT_PARAMS[group]);
 };
 
+/**
+ * 和預設值不同的參數，整理成可以直接貼進 params.ts 的文字，例如
+ * `hit.speed: 26 → 28`。都沒改時回傳空字串。
+ */
+export const describeChangedParams = (params: GameParams): string => {
+  const lines: string[] = [];
+  for (const group of PARAM_GROUPS) {
+    const current: Record<string, number> = params[group];
+    const defaults: Record<string, number> = DEFAULT_PARAMS[group];
+    for (const [key, value] of Object.entries(current)) {
+      const before = defaults[key];
+      if (before !== undefined && Math.abs(value - before) > 1e-9) {
+        lines.push(`${group}.${key}: ${before} → ${Number(value.toFixed(4))}`);
+      }
+    }
+  }
+  return lines.join('\n');
+};
+
 /** 面板上顯示的 core 狀態 */
 export type DebugStats = {
   fps: number;
